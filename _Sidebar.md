@@ -4,6 +4,7 @@
 * [Features](Features)
 * [Command reference](Command-Reference)
 * [Configuration](Configuration)
+* [Admin dashboard](Admin-Dashboard)
 
 **Hosting**
 

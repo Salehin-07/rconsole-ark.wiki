@@ -13,6 +13,7 @@ to publish what you run, all usable from a phone.
 | [Deploy anywhere](Deploy-Anywhere) | Railway, Fly.io, a VPS, Kubernetes, a Raspberry Pi |
 | [Command reference](Command-Reference) | Every command, option and example |
 | [Configuration](Configuration) | Every environment variable |
+| [Admin dashboard](Admin-Dashboard) | Live graphs, every process, user management (admins only) |
 | [Security model](Security-Model) | What is isolated and what is not |
 
 
@@ -27,6 +28,8 @@ to publish what you run, all usable from a phone.
 * **Free-tier helpers**: a keep-alive ping, encrypted backups to a private git repository, automatic restore on a
   blank instance, and `sudo reboot` to restart in place.
 * **`rconsole update`**: checksum-verified self-update with automatic rollback.
+* **Admin dashboard**: live CPU / memory / disk / network graphs, every process, service and terminal, user
+  management (create, promote, demote, delete) and an audit trail, for admins only (see [Admin dashboard](Admin-Dashboard)).
 
 ## What it is not
 
