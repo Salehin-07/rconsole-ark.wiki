@@ -282,7 +282,7 @@ Commands inside `fm`:
 
 ## Your Linux systems (`vm`)
 
-You can have **several** systems at once — Alpine, Debian, Ubuntu, Kali — each with its **own root filesystem and
+You can have **several** systems at once — Alpine, Debian, Ubuntu, Kali, Arch — each with its **own root filesystem and
 its own `/root`**. Inside one you are `root` and can install anything. Debian is the default.
 `vm` works for everyone and only ever touches **your** systems.
 
@@ -291,7 +291,7 @@ its own `/root`**. Inside one you are `root` and can install anything. Debian is
 |---|---|
 | `vm` / `vm status [name]` | your systems, which is active, disk used |
 | `vm list` | every system you can install (and which you have) |
-| `vm install [name…]` | install one or more: `debian ubuntu:24.04 kali alpine`, or `all`. No name = Debian |
+| `vm install [name…]` | install one or more: `debian ubuntu:24.04 kali arch alpine`, or `all`. No name = Debian |
 | `vm shell [name]` | interactive root shell in a VM (asks which, if several) |
 | `vm run [--vm name] <cmd>` | run one command in a VM and print the output (90 s limit) |
 | `vm use <name>` | make a VM the default for plain commands |
@@ -299,7 +299,7 @@ its own `/root`**. Inside one you are `root` and can install anything. Debian is
 | `vm reset [name] --yes` | recreate a VM's system files, **keep** its `/root` |
 | `vm remove <name\|all> --yes` | delete a VM **and** its `/root` |
 | `vm setup <profile> [name]` | install Python / build tools / Node … (below) |
-| `vm update [name] [--yes] [--stay] [--log]` | update a VM to the latest version, **safely** (Alpine: walks to the newest release one release at a time; Debian/Ubuntu/Kali: all newer packages of their release; `--stay` = packages only): locks it, snapshots, upgrades, verifies, and restores the snapshot on any problem. Name optional with one VM. Admins: from the host shell. `--yes` confirms stopping running terminals/jobs; `--log` shows the last run |
+| `vm update [name] [--yes] [--stay] [--log]` | update a VM to the latest version, **safely** (Alpine: walks to the newest release one release at a time; Arch: a full `pacman -Syu`; Debian/Ubuntu/Kali: all newer packages of their release; `--stay` = packages only): locks it, snapshots, upgrades, verifies, and restores the snapshot on any problem. Name optional with one VM. Admins: from the host shell. `--yes` confirms stopping running terminals/jobs; `--log` shows the last run |
 | `vm ps [name]` | processes running in a VM (each VM has its own PID space; plumbing hidden) |
 | `vm kill <pid> [name] [--9]` | stop one process of a VM by the PID `vm ps` shows (never its init) |
 | `vm deps [name]` | what a restore will reinstall; `vm deps capture` records now, `vm deps restore` reinstalls now |
@@ -314,7 +314,7 @@ vm use debian                   # plain commands now run in Debian
 vm run --vm ubuntu apt update
 @vm:kali nmap -V                # one-off command in Kali
 ```
-* Releases: `debian:bookworm`, `ubuntu:24.04`, `alpine:3.21`. Names also accept `deb`, `ubu`, `alp`, `কালী`.
+* Releases: `debian:bookworm`, `ubuntu:24.04`, `alpine:3.21`. Names also accept `deb`, `ubu`, `alp`, `archlinux`. Arch is rolling: just `arch`.
 * Installs run in the background; `vm status` shows progress. You can't install the same system twice (use
   `vm remove` first).
 * `vm mode host` is admins only. `vm mode vm` with several systems asks which one.

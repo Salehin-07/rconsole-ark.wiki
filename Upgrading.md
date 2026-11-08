@@ -5,7 +5,7 @@ There are four different things you can update. They are independent and use dif
 | What | Tool | Touches | Your data |
 |---|---|---|---|
 | **Rconsole itself** (program files) | `rconsole update` | The installed program files, Python dependencies the release needs | Never touched |
-| **A Linux system** (Alpine, Debian, Ubuntu, Kali) | `vm update [name]` | That system's root filesystem | Its `/root` is never touched |
+| **A Linux system** (Alpine, Debian, Ubuntu, Kali, Arch) | `vm update [name]` | That system's root filesystem | Its `/root` is never touched |
 | **The container image** (Dockerfile, system packages, Python base image) | Redeploy / rebuild | The whole image | Kept if `/data` is a volume or backed up |
 | **Your own apps** | Whatever they use (`git pull`, `pip install -U`, ...) | Their folders under `/root` or the workspace | Yours |
 

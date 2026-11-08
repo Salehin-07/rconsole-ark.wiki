@@ -1,6 +1,6 @@
 # Rconsole features
 
-Every feature of Rconsole 1.4.0, by area. This is the **map**; the details live in
+Every feature of Rconsole 1.4.1, by area. This is the **map**; the details live in
 [COMMANDS.md](Command-Reference) (each command, option and example), [README.md](https://github.com/Salehin-07/rconsole-ark/blob/main/README.md) (setup, configuration,
 security model), [DEPLOY.md](Deploy-Anywhere) and [FREE_HOSTING.md](Free-Hosting-on-Render). A test fails when a command exists
 that is not mentioned here or in COMMANDS.md.
@@ -87,7 +87,7 @@ root; everyone). One worker process with threads; all state in one data director
 
 ## 4. Your Linux systems (`vm`)
 
-Several systems per user at once — **Alpine, Debian, Ubuntu, Kali** — each with its own root filesystem and its own
+Several systems per user at once — **Alpine, Debian, Ubuntu, Kali, Arch** — each with its own root filesystem and its own
 persistent `/root`. You are `root` inside and can install anything; no host privileges. Works on locked-down hosts
 (it uses `proot`, fetched and checksum-verified automatically on x86-64). Debian is the default
 (`RCONSOLE_DEFAULT_SYSTEM`).
@@ -95,7 +95,7 @@ persistent `/root`. You are `root` inside and can install anything; no host priv
 | Feature | What you get |
 |---|---|
 | **`vm` / `vm status [name]`** | Your systems, which is active, disk used, install progress. |
-| **`vm list`** | Every installable system (`debian:bookworm`, `ubuntu:24.04`, `alpine:3.21`, `kali`, aliases `deb ubu alp কালী`). |
+| **`vm list`** | Every installable system (`debian:bookworm`, `ubuntu:24.04`, `alpine:3.21`, `kali`, `arch`, aliases `deb ubu alp archlinux`). |
 | **`vm install [name…]`** | Installs one or more (`all` too) in the background; root filesystems come from the distribution's own mirrors and are verified against the **published SHA-256**; safe extraction; the same system can't be installed twice. |
 | **`vm shell [name]`** | Interactive root shell in a VM. |
 | **`vm run [--vm name] <cmd>`** | One command, printed output (90 s limit). `@vm:<name> cmd` does the same inline. |
@@ -103,7 +103,7 @@ persistent `/root`. You are `root` inside and can install anything; no host priv
 | **`vm reset [name] --yes`** | Recreates a VM's system files and **keeps its `/root`**. |
 | **`vm remove <name\|all> --yes`** | Deletes a VM and its `/root`. |
 | **`vm setup <profile> [name]`** | Ready-made toolchains installed as a background job with live progress: `python` (with headers for psycopg2, mysqlclient, Pillow, lxml, cryptography…), `build`, `node`, `rust`, `db`, `tools`, `docker`, `udocker`, `kali` (Kali toolset), `all`. Profiles are remembered and re-applied after a restore. |
-| **`vm update [name]`** | Updates a VM to the latest version, safely (Alpine walks to the **newest release**, one release at a time; Debian/Ubuntu/Kali get all newer packages of their release; `--stay` = packages only): **locks** it (nothing can start in it, what ran there stops), checks the package database, takes a **snapshot** (hard links: almost no disk), upgrades without questions (config files kept), **verifies**, and on *any* problem — failure, timeout, shutdown, even a crash — **restores the snapshot**. `/root` is never touched. Admins must be in the host shell; a normal user with one system has everything stop while it runs (name optional), with several only that VM is locked. `--yes` confirms, `--log` shows the run, `vm status` shows progress. |
+| **`vm update [name]`** | Updates a VM to the latest version, safely (Alpine walks to the **newest release**, one release at a time; Arch gets a full `pacman -Syu`; Debian/Ubuntu/Kali get all newer packages of their release; `--stay` = packages only): **locks** it (nothing can start in it, what ran there stops), checks the package database, takes a **snapshot** (hard links: almost no disk), upgrades without questions (config files kept), **verifies**, and on *any* problem — failure, timeout, shutdown, even a crash — **restores the snapshot**. `/root` is never touched. Admins must be in the host shell; a normal user with one system has everything stop while it runs (name optional), with several only that VM is locked. `--yes` confirms, `--log` shows the run, `vm status` shows progress. |
 | **`vm ps [name]`** · **`vm kill <pid> [name]`** | Processes of one VM. Each VM has its **own PID namespace** (`RCONSOLE_VM_PIDNS`, default `auto`), so `ps`/`top`/`kill`/`/proc` inside it show only its processes (PIDs from 1) and `kill -9 -1` stays inside; where the host forbids user namespaces these two commands are the scoped view (found through proot) and `vm doctor` says "NOT isolated". |
 | **`vm deps [name]`** | What a restore will reinstall in a VM: system packages, pip, global npm, virtualenvs and Node projects under `/root` (`deps.json`, taken before each backup). `vm deps capture` records now, `vm deps restore` reinstalls now. `RCONSOLE_RESTORE_DEPS=0` disables restoring. |
 | **`vm doctor [name]`** | Step-by-step health check: shell, programs, root, write, DNS, internet, packages. |
