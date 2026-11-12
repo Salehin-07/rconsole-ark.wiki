@@ -11,6 +11,7 @@
 * [Free hosting on Render](Free-Hosting-on-Render)
 * [Deploy anywhere](Deploy-Anywhere)
 * [Backups](Backups)
+* [Repo storage](Repo-Storage)
 * [Upgrading](Upgrading)
 * [Compatibility](Compatibility)
 

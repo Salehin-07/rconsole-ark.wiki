@@ -760,3 +760,6 @@ Any other word is run by a real shell in your current target, so every program y
 * `vm run`, `@vm cmd` and plain commands in VM mode all go through the same environment: `PATH` includes your
   user tool directories, `DEBIAN_FRONTEND=noninteractive`, `PIP_BREAK_SYSTEM_PACKAGES=1`, and any variables you set
   with `sudo env`.
+
+## storage
+`storage` shows where your files live. `storage get|pin|unpin <path>` fetches or keeps files on this disk. Admins: `sudo storage sync`, `sudo storage mode host|github`, `sudo storage encrypt on|off [--rewrite]`. Details: [Repo storage](Repo-Storage).

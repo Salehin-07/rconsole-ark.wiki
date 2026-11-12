@@ -54,3 +54,6 @@ Logins, logouts and account or process changes made from the dashboard or with `
 * The page builds every value as plain text, so a hostile command line or name cannot inject HTML.
 
 See also: [Features](Features#9-users-and-security), [Security model](Security-Model), [Configuration](Configuration).
+
+## Repo storage and Settings pages
+**Repo storage** configures the repository (URL, token, passphrase, branch), tests the connection, switches files between the host disk and the GitHub repo, toggles encryption and shows what is stored and cached. **Settings** edits every environment option; changes are saved, applied live where possible and marked *restart* otherwise. See [Repo storage](Repo-Storage).
