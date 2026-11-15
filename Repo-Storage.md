@@ -57,3 +57,12 @@ The **Settings** page edits every environment option. Values are saved in `data/
 the environment variable of the same name; **Reset** returns to it. Most changes apply immediately; the ones that
 cannot (port, threads, log level, proxy trust, supervisor) are marked *restart* and the page offers a restart button.
 Tokens and passphrases are write-only.
+
+## An upload that stops halfway
+
+A file is published in three steps: the pieces are checked on disk, then pushed first (nothing refers to them yet),
+then read back from the repo to confirm every piece is there, and only then is the file list (manifest) switched in
+one small commit. Whatever stops the upload before that last step leaves readers, and any fresh deploy, with the
+**previous complete file**. Pieces that never made it into a manifest are removed by a cleanup job once they have been
+unused for 6 hours (`sudo storage gc` runs it now, `--now` skips the wait). It deletes nothing when the stored file
+list cannot be read.

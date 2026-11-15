@@ -762,4 +762,5 @@ Any other word is run by a real shell in your current target, so every program y
   with `sudo env`.
 
 ## storage
-`storage` shows where your files live. `storage get|pin|unpin <path>` fetches or keeps files on this disk. Admins: `sudo storage sync`, `sudo storage mode host|github`, `sudo storage encrypt on|off [--rewrite]`. Details: [Repo storage](Repo-Storage).
+`storage` shows where your files live. `storage get|pin|unpin <path>` fetches or keeps files on this disk. Admins: `sudo storage gc            # remove pieces no file uses (--now skips the 6 h wait)
+sudo storage sync`, `sudo storage mode host|github`, `sudo storage encrypt on|off [--rewrite]`. Details: [Repo storage](Repo-Storage).
