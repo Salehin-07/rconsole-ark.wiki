@@ -3,6 +3,37 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.5.4 — 2026-11-18
+
+### Added
+- **CI now runs every browser-side check on each push.** Until now only `ui_check.js` ran in CI; the dashboard
+  (`dashboard_check.js`) and PDF viewer (`pdf_viewer_check.js`) checks were run by hand, which is how the collapsed
+  stat cards in 1.5.3 got through. All five `tests/js` checks now run in the "UI checks (jsdom)" step.
+
+### Changed
+- **Dependencies refreshed (patch/minor, no behaviour change):** certifi 2026.10.23, urllib3 2.8.0, werkzeug 3.1.9,
+  idna 3.20, charset-normalizer 3.5.2, click 8.5.1, markupsafe 3.0.4, markdown 3.11.3, pywinpty 3.1.2 (Windows only).
+  `uv.lock` and `requirements.txt` were out of step with each other; both are regenerated from the same resolution
+  now. gunicorn stays on 26.x on purpose (the single-worker shutdown behaviour is tuned to it).
+
+## 1.5.3 — 2026-11-15
+
+### Fixed
+- **Dashboard overview: the stat cards (CPU, Memory, Disk, Network, Users, Terminals, Jobs, ...) showed nothing.**
+  The v1.5.0 redesign added a `.meter` style for thin progress bars (8 px high, content hidden). The overview cards
+  used the same class name, so every card was squeezed to 8 px and its text, bar and trend line were clipped away,
+  while the charts below (a different class) kept working. The cards are now `.card.stat`, so the two no longer
+  collide. `tests/js/dashboard_check.js` also checks that no element carries both `card` and `meter`.
+
+### Added
+- **Word, Excel and PowerPoint files open in the file browser viewer.** `.docx` shows as a formatted document,
+  `.xlsx` / `.xlsm` / `.xls` as a table with one tab per sheet (first 2000 rows x 60 columns of a sheet), `.pptx` as
+  the text of each slide. Everything is parsed in your browser by bundled libraries (mammoth, SheetJS, JSZip;
+  `static/vendor/office`, no external requests, nothing converted on the server) and drawn inside a sandboxed iframe
+  that cannot run scripts or reach the console. Files over 40 MB and password-protected or damaged files offer a
+  download instead. Old binary `.doc` / `.ppt` cannot be previewed, so the viewer offers the download. These files
+  are never opened in the code editor.
+
 ## 1.5.2 — 2026-11-15
 
 ### Changed
