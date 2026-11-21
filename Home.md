@@ -14,6 +14,7 @@ to publish what you run, all usable from a phone.
 | [Command reference](Command-Reference) | Every command, option and example |
 | [Configuration](Configuration) | Every environment variable |
 | [Admin dashboard](Admin-Dashboard) | Live graphs, every process, user management (admins only) |
+| [AI agent](AI-Agent) | Chats that read, edit and run things; OpenRouter, Hugging Face, OpenAI, Anthropic and more |
 | [Security model](Security-Model) | What is isolated and what is not |
 
 

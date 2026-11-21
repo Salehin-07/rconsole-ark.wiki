@@ -14,6 +14,7 @@ is shown to admins on every screen size). The page refreshes itself every 5 seco
 | **Systems** | Each user's Linux systems with state and a per-system process list; disk usage by area (each system, backups, logs ...) | Stop a process inside a system, measure disk usage again |
 | **Apps** | Exposed ports with a live "is anything listening?" check, and hosted apps | Stop publishing a port |
 | **Activity** | An audit trail: logins (also failed and locked-out ones), logouts, and every account or process change | Read-only |
+| **AI agent** | Every AI provider (OpenRouter, Hugging Face, OpenAI, Anthropic, Groq, Gemini ... or your own server) with its key status; the agent's options | **Save a key, set a server address and model, Browse models, Test, make default**; keys are write-only and never shown again; start mode, steps, chats at once, standing instructions |
 | **Health** | Server facts, backups, keep-alive, update status | **Back up now** |
 
 ## Alerts

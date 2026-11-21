@@ -5,6 +5,7 @@
 * [Command reference](Command-Reference)
 * [Configuration](Configuration)
 * [Admin dashboard](Admin-Dashboard)
+* [AI agent](AI-Agent)
 
 **Hosting**
 
