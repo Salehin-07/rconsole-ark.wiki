@@ -60,3 +60,12 @@ server environment works as well; `<PROVIDER>_MODEL` and `<PROVIDER>_BASE_URL` s
 - **Auto** mode runs commands without asking, so use it for work you would run yourself.
 
 See also: [Command reference](Command-Reference#agent), [Admin dashboard](Admin-Dashboard), [Security model](Security-Model).
+
+## Skills
+Skills are folders with a `SKILL.md` (same format as OpenCode and Claude Code), kept in `~/.rconsole/skills` or `<project>/.rconsole/skills`. Manage them with `/skills`, `/skills add <owner/repo> [names] [--project]`, `/skills new <n>` and `/skills remove <n>`. **`find-skills` is built in** (v1.5.8): it helps find skills and prints the `/skills add` command for you to run; the agent never installs one itself. Your own skill with the same name overrides it.
+
+## Context window
+The agent detects each model's window itself: the number set on the provider in the dashboard wins, then what the provider reports in its model list (looked up once per ten minutes), then a table of well-known models, then a 32k default.
+
+## Look (v1.5.8)
+The agent and the dashboard share one design system with a coherent accent per theme, bundled fonts, a warm light theme, and a ChatGPT/Claude-style layout (chat list, centred thread, floating composer).
