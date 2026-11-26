@@ -4,7 +4,7 @@ Pick one path. All three end at the same login screen and the same first steps.
 
 ## Path 1: try it on your own computer
 
-You need [Python 3.14 or newer](Compatibility) and [`uv`](https://docs.astral.sh/uv/).
+You need [Python 3.14 or newer, 3.15 recommended](Compatibility) and [`uv`](https://docs.astral.sh/uv/).
 
 ```bash
 git clone https://github.com/Salehin-07/rconsole-ark.git
