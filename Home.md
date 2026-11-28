@@ -1,5 +1,7 @@
 # Rconsole
 
+<p align="center"><img src="https://raw.githubusercontent.com/Salehin-07/rconsole-ark/main/docs/img/hero.png" alt="Rconsole on a phone: terminal, file manager and code editor" width="900"></p>
+
 <p><img src="https://raw.githubusercontent.com/Salehin-07/rconsole-ark/main/static/logo.png" alt="Rconsole logo" width="120"></p>
 
 **Rconsole is a Linux console in your browser that you can host for free.** You put it on one small web service
