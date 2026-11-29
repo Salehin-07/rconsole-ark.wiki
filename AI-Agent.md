@@ -69,3 +69,9 @@ The agent detects each model's window itself: the number set on the provider in 
 
 ## Look (v1.5.8)
 The agent and the dashboard share one design system with a coherent accent per theme, bundled fonts, a warm light theme, and a ChatGPT/Claude-style layout (chat list, centred thread, floating composer).
+
+## What the agent knows about Node, browsers and video (v1.5.12)
+
+It knows the `vm setup` profiles `node` (current LTS, tuned npm, pnpm), `bun`, `chromium` (a headless browser that works in a VM) and
+`video` (Remotion: Node, Chromium, ffmpeg, fonts), the exact Remotion render command, that a free host has about 512 MB RAM, that
+Rconsole starts with `uv run python serve.py`, and that VMs are PRoot Linux environments, not real virtual machines.
