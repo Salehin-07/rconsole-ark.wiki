@@ -1,8 +1,8 @@
 # Rconsole features
 
-Every feature of Rconsole 1.4.3, by area. This is the **map**; the details live in
-[COMMANDS.md](Command-Reference) (each command, option and example), [README.md](https://github.com/Salehin-07/rconsole-ark/blob/main/README.md) (setup, configuration,
-security model), [DEPLOY.md](Deploy-Anywhere) and [FREE_HOSTING.md](Free-Hosting-on-Render). A test fails when a command exists
+Every feature of Rconsole 1.6.0, by area. This is the **map**; the details live in
+[COMMANDS.md](COMMANDS) (each command, option and example), [README.md](README) (setup, configuration,
+security model), [DEPLOY.md](DEPLOY) and [FREE_HOSTING.md](FREE-HOSTING). A test fails when a command exists
 that is not mentioned here or in COMMANDS.md.
 
 **Contents** ·
@@ -44,7 +44,7 @@ root; everyone). One worker process with threads; all state in one data director
 | **Line mode** | Type a command, get its output. `cd` is stateful per tab; pipes, redirects, `&&`, `;` work (a real shell runs anything that is not a built-in). |
 | **Tabs** | Each Rconsole tab has its own directory, history and terminal. A terminal keeps running while you switch tabs, refresh the browser or close the browser tab, and re-attaches when you return; closing the *Rconsole* tab (✕) kills its terminal. |
 | **Real terminal** | Interactive programs open in an xterm.js window with a real PTY (ConPTY on Windows): job control, Ctrl+C, resize, colours, a ✕ button (or Esc) to close; the console carries on in the directory you were in. See [section 12](#12-running-real-programs). |
-| **What survives what** | Browser reload or logout: tabs, history, aliases **and** the running terminal programs. Server restart, `sudo reboot`, `rconsole update` or a redeploy: tabs, history, aliases and each tab's folder come back, but the programs that ran in terminals, jobs and hand-started apps are **stopped** (a reopened tab gets a fresh terminal). See [Updating](Upgrading). |
+| **What survives what** | Browser reload or logout: tabs, history, aliases **and** the running terminal programs. Server restart, `sudo reboot`, `rconsole update` or a redeploy: tabs, history, aliases and each tab's folder come back, but the programs that ran in terminals, jobs and hand-started apps are **stopped** (a reopened tab gets a fresh terminal). See [Updating](upgrading). |
 | **`help`** | Lists the commands; `help` also prints the version. |
 | **`clear` / `cls`** | Clears the screen. |
 | **`history`** | Command history of the current tab. |
@@ -55,7 +55,7 @@ root; everyone). One worker process with threads; all state in one data director
 | **`theme`** | 17 colour themes (`default light amber solarized dracula github ubuntu retro nord gruvbox matrix tokyonight catppuccin monokai everforest ayu papercolor`), saved per account, switchable live from the command or the theme button. |
 | **`logout`** | Signs you out; everything is kept. |
 | **Logout button** | Sits next to the theme and system buttons (inside the ⚙ menu on phones) and does exactly what `logout` does. |
-| **⚙ menu** | On phones it holds theme, system and logout. For admins it also holds a **Dashboard** link (shown on every screen size; never sent to non-admins). |
+| **⚙ menu** | On phones it holds theme, system and logout. It also holds the **Dashboard** link for every user (admins get the full dashboard, normal users their own). |
 | **Mobile first** | Installable as a home-screen app (web manifest + icon); on narrow screens the tab bar shrinks to tabs, **+**, **📁**, **⚙**; a footer key bar provides Tab / Esc / Ctrl / arrows for touch keyboards; `neofetch`, `vm list` and friends reformat to your width. |
 | **Update screen** | While `rconsole update` runs, every open tab shows a locked progress screen and reloads by itself ([section 7](#7-updating-rconsole-update)). |
 
@@ -66,12 +66,12 @@ root; everyone). One worker process with threads; all state in one data director
 | Feature | What you get |
 |---|---|
 | **`edit <file>`** | Built-in code editor with syntax highlighting for ~65 languages (300+ file extensions and special file names), mobile friendly. Works on the host (admins) or inside your VM. Files over 5 MB are refused. |
-| **Editor: smart editing** | Auto-indent (tabs or spaces, detected per file), auto-closing brackets/quotes with step-over and pair-delete, selection wrapping, HTML/XML auto-close tags, Markdown list continuation, Tab/Shift+Tab block indent, toggle comment (~60 languages), move/copy/delete/join lines, smart Home, current-line highlight. Full list: [COMMANDS.md → edit](Command-Reference#edit). |
+| **Editor: smart editing** | Auto-indent (tabs or spaces, detected per file), auto-closing brackets/quotes with step-over and pair-delete, selection wrapping, HTML/XML auto-close tags, Markdown list continuation, Tab/Shift+Tab block indent, toggle comment (~60 languages), move/copy/delete/join lines, smart Home, current-line highlight. Full list: [COMMANDS.md → edit](COMMANDS.md#edit). |
 | **Editor: find & replace** | Ctrl/Cmd+F / H / F3, match case, whole word, regex with `$1`, match counter, Replace All, go to line (Ctrl/Cmd+G). |
 | **Editor: font size & status bar** | **A− / A+** (9–32 px, remembered; 16 px minimum on iOS), line/column, selection size, line count, indentation style (tap to change). Warns before closing the page with unsaved changes. |
 | **Editor: touch symbol bar** | Tab, outdent, undo/redo, Find, comment toggle and the symbols that are awkward on a phone keyboard (brackets, quotes, `;` `:` `=` `/` `\` and more) above the keyboard. |
 | **`fm [path]`** | In-console file manager: `cd`, `up`, `open`, `cat`, `rm`, `mkdir`, `touch`, `mv`, `?`, `q`; the directory carries over when you quit. |
-| **📁 file browser** | Visual navigator: browse, open in the editor, create, rename, delete; download and upload; **photos are shown, videos and music play** in a built-in viewer (see COMMANDS.md). |
+| **📁 file browser** | Visual navigator: browse, open in the editor, create, rename, delete; download and upload; **photos are shown, videos and music play, PDFs and Office files (.docx, .xlsx/.xlsm/.xls, .pptx) are previewed** in a built-in viewer (old binary .doc/.ppt can only be downloaded) (see COMMANDS.md). |
 | **File manager: selecting** | Click the blank space of a row to select it (the name still opens it); Ctrl/Cmd+click toggles, Shift+click selects a range, **drag a rectangle** to select many (Ctrl/Shift adds), double-click opens. On phones **long-press** a row, then drag to sweep over more rows; taps then toggle. **Select all** (a checkbox at the start of the selection bar, shown once something is selected; Ctrl/Cmd+A), Esc clears, Delete key deletes. |
 | **File manager: keyboard and layout** | Up / Down / Home / End move the selection (Shift extends it), Enter opens, F2 renames, Backspace goes up, Delete deletes. On laptops and desktops the panel is wider and **resizable** (drag its left edge, double-click resets, remembered per browser); row actions appear on hover or focus and stay visible on touch. Tabs are keyboard reachable and a middle-click closes one. |
 | **File manager: compress** | Selected items become one archive in the same folder: **zip, tar, tar.gz, tar.bz2, tar.xz**, tar.zst (Python 3.14+), **7z** (needs `bsdtar`; admins can also use 7-Zip), RAR (admins with the `rar` tool installed), and one-file **gz, bz2, xz, zst**. Symlinks are stored as links, never followed; an existing archive is never overwritten (`name (2).zip`). |
@@ -88,7 +88,7 @@ root; everyone). One worker process with threads; all state in one data director
 
 ## 4. Your Linux systems (`vm`)
 
-Several systems per user at once — **Alpine, Debian, Ubuntu, Kali, Arch** — each with its own root filesystem and its own
+Several systems per user at once — **Alpine, Debian, Ubuntu, Kali** — each with its own root filesystem and its own
 persistent `/root`. You are `root` inside and can install anything; no host privileges. Works on locked-down hosts
 (it uses `proot`, fetched and checksum-verified automatically on x86-64). Debian is the default
 (`RCONSOLE_DEFAULT_SYSTEM`).
@@ -104,9 +104,9 @@ persistent `/root`. You are `root` inside and can install anything; no host priv
 | **`vm use <n>` / `vm mode [host\|vm [name]]`** | Which VM plain commands use / where they run (`host` is admins only). Several VMs and no default pops up a picker. |
 | **`vm reset [name] --yes`** | Recreates a VM's system files and **keeps its `/root`**. |
 | **`vm remove <name\|all> --yes`** | Deletes a VM and its `/root`. |
-| **`vm setup <profile> [name]`** | Ready-made toolchains installed as a background job with live progress: `python` (with headers for psycopg2, mysqlclient, Pillow, lxml, cryptography…), `build`, `node` (current LTS, tuned npm, pnpm), `bun`, `chromium` (headless browser that works in a VM), `video` (Remotion), `rust`, `db`, `tools`, `docker`, `udocker`, `kali` (Kali toolset), `all`. Profiles are remembered and re-applied after a restore. |
-| **`vm update [name]`** | Updates a VM to the latest version, safely (Alpine walks to the **newest release**, one release at a time; Arch gets a full `pacman -Syu`; Debian/Ubuntu/Kali get all newer packages of their release; `--stay` = packages only): **locks** it (nothing can start in it, what ran there stops), checks the package database, takes a **snapshot** (hard links: almost no disk), upgrades without questions (config files kept), **verifies**, and on *any* problem — failure, timeout, shutdown, even a crash — **restores the snapshot**. `/root` is never touched. Admins must be in the host shell; a normal user with one system has everything stop while it runs (name optional), with several only that VM is locked. `--yes` confirms, `--log` shows the run, `vm status` shows progress. |
-| **`vm ps [name]`** · **`vm kill <pid> [name]`** | Processes of one VM. Each VM has its **own PID namespace** (`RCONSOLE_VM_PIDNS`, default `auto`), so `ps`/`top`/`kill`/`/proc` inside it show only its processes (PIDs from 1) and `kill -9 -1` stays inside; where the host forbids user namespaces the VM gets a **built `/proc`** (harmless host-wide files, a copy-only view of its own processes and sockets so `ps`/`top`/`pgrep`/`pkill`/`pidof`/`killall`/`pstree`/`netstat` work, a `mounts` file; no `/proc/self`) and these two commands are the scoped view (found through proot) and `vm doctor` says "NOT isolated". |
+| **`vm setup <profile> [name]`** | Ready-made toolchains installed as a background job with live progress: `python` (with headers for psycopg2, mysqlclient, Pillow, lxml, cryptography…), `build`, `node` (current LTS + tuned npm + pnpm), `bun`, `chromium` (headless browser that works in a VM), `video` (Remotion: Node, Chromium, ffmpeg, fonts), `rust`, `db`, `tools`, `docker`, `udocker`, `kali` (Kali toolset), `all`. Profiles are remembered and re-applied after a restore. |
+| **`vm update [name]`** | Updates a VM to the latest version, safely (Alpine walks to the **newest release**, one release at a time; Debian/Ubuntu/Kali get all newer packages of their release; `--stay` = packages only): **locks** it (nothing can start in it, what ran there stops), checks the package database, takes a **snapshot** (hard links: almost no disk), upgrades without questions (config files kept), **verifies**, and on *any* problem — failure, timeout, shutdown, even a crash — **restores the snapshot**. `/root` is never touched. Admins must be in the host shell; a normal user with one system has everything stop while it runs (name optional), with several only that VM is locked. `--yes` confirms, `--log` shows the run, `vm status` shows progress. |
+| **`vm ps [name]`** · **`vm kill <pid> [name]`** | Processes of one VM. Each VM has its **own PID namespace** (`RCONSOLE_VM_PIDNS`, default `auto`), so `ps`/`top`/`kill`/`/proc` inside it show only its processes (PIDs from 1) and `kill -9 -1` stays inside; where the host forbids user namespaces the VM gets a **built `/proc`** (harmless host-wide files, a copy-only view of its own processes so `ps`/`top`/`pgrep` work, a `mounts` file; no `/proc/self`) and these two commands are the scoped view (found through proot) and `vm doctor` says "NOT isolated". |
 | **`vm deps [name]`** | What a restore will reinstall in a VM: system packages, pip, global npm, virtualenvs and Node projects under `/root` (`deps.json`, taken before each backup). `vm deps capture` records now, `vm deps restore` reinstalls now. `RCONSOLE_RESTORE_DEPS=0` disables restoring. |
 | **`vm doctor [name]`** | Step-by-step health check: shell, programs, root, write, DNS, internet, packages. |
 | **`vm snapshot`** | Named, compressed pictures of one VM (system **and** `/root`, plus setup/package records): `create`, `list`, `restore --yes`, `delete`. Up to 5 per VM; the VM is locked while it works; restore unpacks beside the VM and switches over only when it worked. Stored in `vmstore/` on the data disk (not in the encrypted backup). |
@@ -118,7 +118,7 @@ persistent `/root`. You are `root` inside and can install anything; no host priv
 | **No questions asked** | Installs are non-interactive (`DEBIAN_FRONTEND=noninteractive`); `pip install` works without `--break-system-packages`; Kali gets a writable `/dev/net` and no banner; user tool directories (`~/.local/bin`, `~/.cargo/bin`, `~/.bun/bin`, `~/go/bin`) are on `PATH`. |
 | **`docker`** | `docker run`/`pull`/`images`/`ps`/`rm`/`rmi`/… **without a daemon** (a shim over udocker, installed in the image and by `vm setup docker`). `drun` is `docker run`. `DOCKER_HOST` forwards to a real engine. Daemon-only features (`-d`, `exec`, `logs`, `build`, `compose`) explain why they are impossible. |
 | **`neofetch` / `fetch` / `rfetch`** | Screen-fitting system summary: your target's (a VM's own distro and packages) or rconsole's; `rfetch` is always rconsole's. |
-| **Not a hard sandbox** | The VM is a convenience boundary, not a security one (see the [security model](https://github.com/Salehin-07/rconsole-ark/blob/main/README.md#security-model)). |
+| **Not a hard sandbox** | The VM is a convenience boundary, not a security one (see the [security model](README.md#security-model)). |
 
 ---
 
@@ -130,7 +130,7 @@ persistent `/root`. You are `root` inside and can install anything; no host priv
 | **`expose list` / `expose rm` / `unexpose`** | List with `[up]`/`[down]`, remove one, several, or `all`. |
 | **Reverse proxy** | Pooled; sends `X-Forwarded-Prefix/Host/Proto`, rewrites redirects into the prefix, passes multiple `Set-Cookie` through, never forwards rconsole's own session cookie; requests are buffered with a 30 s timeout (no WebSockets through it). |
 | **`service`** | Named commands rconsole **keeps running**: start at boot, restart on crash with 2 s → 60 s back-off (reset after a minute of stability), live in a VM or on the host, are restored after a redeploy (definitions are in the backups; processes are stopped and started again once the VM is rebuilt). "Boot" means Rconsole's own startup. `service add\|list\|start\|stop\|restart\|logs\|rm\|help`. |
-| **`service add` options** | `--vm`, `--host` (admins), `--cwd`, `--env KEY=VALUE` (repeatable; good for bot tokens), `--expose PORT:NAME` (also publishes it), `--no-autostart`. Up to 10 per user. |
+| **`service add` options** | `--vm`, `--host` (admins), `--cwd` (defaults to the directory you are in), `--env KEY=VALUE` (repeatable; good for bot tokens), `--expose PORT:NAME` (also publishes it), `--no-autostart`. Up to 10 per user. |
 | **`kprocess`** | 🔒 Kill a process by PID, or everything the session hosts. Refuses to kill rconsole itself. |
 | **Everything together** | `service add app --vm debian --cwd /root/app --expose 8000:app gunicorn -b 127.0.0.1:8000 app:app` starts it, restarts it, logs it and publishes it. |
 
@@ -138,11 +138,14 @@ persistent `/root`. You are `root` inside and can install anything; no host priv
 
 ## 6. Free-tier survival
 
-Made for hosts that **sleep when idle and wipe the disk on every deploy** — see [FREE_HOSTING.md](Free-Hosting-on-Render).
+Made for hosts that **sleep when idle and wipe the disk on every deploy** — see [FREE_HOSTING.md](FREE-HOSTING).
 
 | Feature | What you get |
 |---|---|
 | **`keepalive`** | Pings the site's own public URL (`/healthz`) every 10 minutes so a free instance is not suspended for inactivity (it cannot prevent provider restarts or quota limits). On by default on Render; `keepalive now`, `sudo keepalive off\|on`; also pings extra URLs (`RCONSOLE_KEEPALIVE_EXTRA`). |
+| **`cluster`** | 🔒 Several instances as one: shared accounts, settings, services, apps and files; combined memory and CPU; a node that loses its disk recovers from the others; head election and service failover; `cluster run` / `cluster shell` reach another node; mix Render and a VPS with tags (`--need always-on`). Every request is served locally (no added latency); traffic between nodes is AES-GCM sealed. See [docs/cluster.md](cluster). |
+| **`storage`** | Files kept in the GitHub repo instead of on the disk: split into pieces under GitHub's 100 MB limit, joined when opened, encrypted or plain (your choice), host disk used only as a cache. Workspace and each system's `/home`, `/srv`, `/data` are stored; `/root`, `/etc`, `/proc`, `/app` stay on the host. Every option, the repo setup and the encryption switch are in the dashboard (**Repo storage**); `storage get\|pin\|unpin`, `sudo storage sync\|gc\|mode\|encrypt`. A file is published only when all its pieces are in the repo and verified, so a stopped upload leaves the previous file; a cleanup job removes unused pieces. Falls back to host storage automatically when the repo is not set up. |
+| **Dashboard settings** | 🔒 Every environment option can be changed from the dashboard (**Settings**): saved in the data folder, wins over the environment variable, applied live where possible and flagged *restart* otherwise. Secrets are write-only. |
 | **`backup`** | 🔒 Encrypted snapshots to a **private git repo** (history never accumulates: each push replaces the branch) or a folder. Saves users and secrets, per-user state, the workspace, exposures, services, each VM's `/root`, the VM list and `vm setup` profiles, and the installed release of `rconsole update`. `sudo backup`, `now`, `restore --yes`, `help`. Runs every 15 minutes if something changed and once at shutdown. |
 | **Automatic restore** | On a blank instance the latest backup is restored **before anything else starts**; VMs are reinstalled, profiles re-applied and **packages reinstalled** (system, pip, npm, virtualenvs, Node projects) in the background; each VM stays locked (`restoring`) until done, then its services start by themselves. |
 | **`reboot`** | 🔒 Restarts in place without a redeploy (`sudo reboot --yes`: final backup → stop everything → reload), or `--hard` to exit the process. Services start again; the page reconnects. |
@@ -153,7 +156,7 @@ Made for hosts that **sleep when idle and wipe the disk on every deploy** — se
 
 ## 7. Updating (`rconsole update`)
 
-New in 1.3.0. Details: [COMMANDS.md → Updating rconsole](Command-Reference#updating-rconsole).
+New in 1.3.0. Details: [COMMANDS.md → Updating rconsole](COMMANDS.md#updating-rconsole).
 
 | Feature | What you get |
 |---|---|
@@ -193,7 +196,8 @@ Output is a rolling buffer; kills take the whole process tree.
 | Feature | What you get |
 |---|---|
 | **Accounts** | Admin and normal users; up to `RCONSOLE_MAX_USERS` (10). `suser`, `auser`, `nauser`, `muser`, `ruser`, `cpass`, `cuser` — all 🔒. The last admin can't be demoted or deleted; deleting a user removes their state, VMs, jobs, terminals and exposures; renaming moves everything with the name. |
-| **First login** | The factory `ark`/`ark` login only works to set a new password (`sudo cpass`); until then only `cpass`, `logout`, `help`, `clear`, `history` and `rwhoami` run. `RCONSOLE_ADMIN_PASSWORD` sets the first password. |
+| **First login** | The factory `ark`/`ark` login works straight away (nothing is forced); the dashboard warns until the password is changed (Dashboard → Account or `sudo cpass`). `RCONSOLE_ADMIN_PASSWORD` sets the first password. |
+| **Change your own password** | Every user, admin or not: Dashboard → **Account** (current password required, brute-force throttled, audited), the same as `sudo cpass`. |
 | **Passwords** | PBKDF2-HMAC-SHA256, 210 000 rounds, per-user salt plus a persisted random pepper; old hashes upgrade on login; minimum length `RCONSOLE_MIN_PASSWORD` (8). |
 | **Brute-force protection** | Throttled per (IP, user) and per IP with exponential lockout (`RCONSOLE_LOGIN_ATTEMPTS`/`..._LOCKOUT`); the response never reveals whether a user exists. |
 | **Sessions** | Signed cookie `rconsole_session` (HttpOnly, SameSite=Lax, Secure over HTTPS), 30-day inactivity timeout, a deleted user is logged out. |
@@ -201,7 +205,8 @@ Output is a rolling buffer; kills take the whole process tree.
 | **Authorization choke point** | `sandbox.py` decides host vs VM for the line console, jobs, hosted apps, the terminal WebSocket and the file APIs; host access is admin-only. |
 | **Secrets** | Generated secrets are stored `0600`, shared by all processes, and stripped from every user process and hosted app. |
 | **Users file** | Atomic `0600` writes; a corrupt file is quarantined, never silently reset. |
-| **Admin dashboard** | `/dashboard`, admins only (others get a 404 and no link). Live overview (CPU, memory, disk, network, load, one hour of graphs, alerts), processes (services, jobs, terminals, busiest host processes with owners; restart / stop / kill / logs), users (online status, create, promote, demote, reset password, stop everything, delete), systems (per-system process list, disk usage by area), exposed ports and hosted apps, and health (backups with *Back up now*, keep-alive, updates). Resource numbers come from `/proc` and the container's cgroup, so no extra dependency; `RCONSOLE_METRICS_INTERVAL` sets the sampling rate. |
+| **Dashboard (normal users)** | `/dashboard` for everyone signed in. A normal user sees only **their own** overview, services (with logs), exposed ports and hosted apps, Linux systems, jobs and terminals, and the Account page. Read-only: no start/stop/kill buttons, no other users, no server metrics, no settings. |
+| **Admin dashboard** | `/dashboard`, admins get everything (anonymous visitors get a 404). Live overview (CPU, memory, disk, network, load, one hour of graphs, alerts), processes (services, jobs, terminals, busiest host processes with owners; restart / stop / kill / logs), users (online status, create, promote, demote, reset password, stop everything, delete), systems (per-system process list, disk usage by area), exposed ports and hosted apps, and health (backups with *Back up now*, keep-alive, updates). Resource numbers come from `/proc` and the container's cgroup, so no extra dependency; `RCONSOLE_METRICS_INTERVAL` sets the sampling rate. |
 | **Audit trail** | Logins (also failed and locked-out ones), logouts, and every account or process change made from the dashboard or with `suser`, `auser`, `nauser`, `muser`, `cpass`, `ruser`; shown in the dashboard's *Activity* tab and kept in `logs/audit.jsonl` (rotated at 1 MB). |
 | **`rboot`** | 🔒 Factory reset: stops everything, wipes every user's state, VMs, logs and exposures, resets users to the default admin. No undo. |
 
@@ -212,7 +217,7 @@ Output is a rolling buffer; kills take the whole process tree.
 | Feature | What you get |
 |---|---|
 | **`env`** | 🔒 Per-user environment variables exported into every command and VM (values masked when listed): `sudo env`, `set K=V`, `unset K`, `import` (copy known provider keys from the server). |
-| **`agent`** | 🔒 AI coding and operations agent with its own page: streaming chat, tool cards, colour diffs, approval modes (plan / ask / edit / auto), `@file` mentions, `AGENTS.md`, slash commands, `/undo`, saved sessions (continue, branch, export), reconnects after a dropped connection. Providers set up in **Dashboard → AI agent**: OpenRouter, Hugging Face, OpenAI, Anthropic, Groq, Gemini, DeepSeek, Mistral, xAI, Together, Cerebras, Fireworks, NVIDIA, Ollama, LM Studio or any OpenAI-compatible server. `sudo agent -p "task"` for one-shot, `--cli` for a plain console session. |
+| **`agent`** | 🔒 AI coding and operations agent with its own page: streaming chat, tool cards, colour diffs, approval modes (plan / ask / edit / auto), `@file` mentions, `AGENTS.md`, slash commands, `/undo`, saved sessions (continue, branch, export), reconnects after a dropped connection. Providers set up in **Dashboard → AI agent**: OpenRouter, Hugging Face, OpenAI, Anthropic, Groq, Gemini, DeepSeek, Mistral, xAI, Together, Cerebras, Fireworks, NVIDIA, Ollama, LM Studio or any OpenAI-compatible server. Knows it runs inside Rconsole (its commands, host or VM, working directory) and keeps new projects in their own folder. **Skills** (`SKILL.md` folders like OpenCode and Claude Code; `/skills add owner/repo`). Searchable model browser. `sudo agent -p "task"` for one-shot, `--cli` for a plain console session. |
 | **`opencode`** | 🔒 Launches the OpenCode terminal AI; installs it as a background job on first use; `sudo opencode run "prompt"` for one prompt. |
 
 ---
@@ -244,7 +249,7 @@ Any word that is not a built-in is run by a real shell in your current target (6
 |---|---|
 | **Docker image** | Runs as an unprivileged user by default (`RCONSOLE_RUN_AS_ROOT=1` for single-owner setups), data in `/data`, gunicorn with one worker and `RCONSOLE_THREADS` threads, health check on `/healthz`; the entrypoint also re-applies a saved update (`updater.py sync`). |
 | **Render** | `render.yaml` (free plan, keep-alive + backups) and `render.paid.yaml` (persistent disk); detection of the public URL and trusted proxy. |
-| **VPS** | `docker compose` with Caddy (automatic HTTPS) or nginx (`deploy/nginx.conf`), systemd notes — see [DEPLOY.md](Deploy-Anywhere). |
+| **VPS** | `docker compose` with Caddy (automatic HTTPS) or nginx (`deploy/nginx.conf`), systemd notes — see [DEPLOY.md](DEPLOY). |
 | **Local** | `uv run python serve.py` (Python ≥ 3.14, older versions are not supported); Windows supported (ConPTY, no VM). |
 | **`serve.py` launcher** | `uv run python serve.py` runs gunicorn where it works (Linux, macOS, containers) and **falls back to a built-in threaded server where it does not (Windows)**, with the same shutdown work. `RCONSOLE_SERVER=gunicorn\|builtin` forces one; `RCONSOLE_HOST` sets the built-in server's bind address. gunicorn is not installed on Windows. |
 | **CI and releases** | GitHub Actions runs lint and the test-suite; pushing a `vX.Y.Z` tag publishes a release with `rconsole-X.Y.Z.tar.gz`, a `.zip` and `SHA256SUMS` from the changelog — the archive `rconsole update` installs. Dependabot keeps dependencies current. |
@@ -255,7 +260,7 @@ Any word that is not a built-in is run by a real shell in your current target (6
 ## 14. Settings
 
 All through environment variables (`config.py`); the full table with defaults is in
-[docs/configuration.md](Configuration) (generated from the same list as this table).
+[docs/configuration.md](configuration) (generated from the same list as this table).
 
 <!-- BEGIN GENERATED: env-names -->
 
@@ -267,7 +272,9 @@ All through environment variables (`config.py`); the full table with defaults is
 | Services and hosted apps | `RCONSOLE_SUPERVISOR` |
 | Files | `RCONSOLE_MAX_UPLOAD_MB`, `RCONSOLE_MAX_EXTRACT_MB` |
 | Staying awake | `RCONSOLE_KEEPALIVE`, `RCONSOLE_KEEPALIVE_INTERVAL`, `RCONSOLE_KEEPALIVE_EXTRA` |
+| Cluster (several instances as one) | `RCONSOLE_CLUSTER_KEY`, `RCONSOLE_CLUSTER_JOIN`, `RCONSOLE_CLUSTER_NAME`, `RCONSOLE_CLUSTER_ROLE`, `RCONSOLE_CLUSTER_URL`, `RCONSOLE_CLUSTER_TAGS`, `RCONSOLE_CLUSTER_PRIORITY`, `RCONSOLE_CLUSTER_FAILOVER`, `RCONSOLE_CLUSTER_FILES`, `RCONSOLE_CLUSTER_FILES_MAX_MB` |
 | Backups and restore | `RCONSOLE_BACKUP_URL`, `RCONSOLE_BACKUP_TOKEN`, `RCONSOLE_BACKUP_USER`, `RCONSOLE_BACKUP_BRANCH`, `RCONSOLE_BACKUP_DIR`, `RCONSOLE_BACKUP_PASSPHRASE`, `RCONSOLE_BACKUP_ENCRYPT`, `RCONSOLE_BACKUP_INTERVAL`, `RCONSOLE_BACKUP_MAX_MB`, `RCONSOLE_RESTORE_SETUP`, `RCONSOLE_RESTORE_DEPS` |
+| Files in your GitHub repo | `RCONSOLE_STORAGE`, `RCONSOLE_STORAGE_ENCRYPT`, `RCONSOLE_STORAGE_BRANCH`, `RCONSOLE_STORAGE_CHUNK_MB`, `RCONSOLE_STORAGE_CACHE_MB`, `RCONSOLE_STORAGE_STUB_MB`, `RCONSOLE_STORAGE_INTERVAL` |
 | Updating | `RCONSOLE_UPDATE_REPO`, `RCONSOLE_UPDATE_TOKEN`, `RCONSOLE_UPDATE_API` |
 | Docker Compose files | `RCONSOLE_DOMAIN`, `RCONSOLE_VERSION` |
 | Docker compatibility layer (inside VMs) | `DRUN_MODE`, `DRUN_PULL_OPTS`, `DOCKER_SHIM_LOCAL`, `DOCKER_HOST` |

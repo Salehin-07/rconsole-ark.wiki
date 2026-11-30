@@ -9,9 +9,9 @@ here are the real ones.
 
 | Where you run | How |
 |---|---|
-| Render | Dashboard → your service → *Environment*, or the `envVars` of the blueprint ([`render.yaml`](https://github.com/Salehin-07/rconsole-ark/blob/main/render.yaml)) |
-| Docker Compose | `deploy/.env` next to `docker-compose.yml` (start from [`deploy/.env.example`](https://github.com/Salehin-07/rconsole-ark/blob/main/deploy/.env.example)) |
-| systemd | `/etc/rconsole.env` loaded by the unit (start from [`deploy/rconsole.env.example`](https://github.com/Salehin-07/rconsole-ark/blob/main/deploy/rconsole.env.example)) |
+| Render | Dashboard → your service → *Environment*, or the `envVars` of the blueprint ([`render.yaml`](../render.yaml)) |
+| Docker Compose | `deploy/.env` next to `docker-compose.yml` (start from [`deploy/.env.example`](../deploy/.env.example)) |
+| systemd | `/etc/rconsole.env` loaded by the unit (start from [`deploy/rconsole.env.example`](../deploy/rconsole.env.example)) |
 | `docker run` | `-e NAME=value` |
 | Locally | `export NAME=value` before `uv run python serve.py` |
 
@@ -43,10 +43,10 @@ These variables are removed from the environment of every command, terminal, job
 the host shell. Linux systems (VMs) never inherit the server's environment at all.
 
 `RCONSOLE_SECRET`, `RCONSOLE_PEPPER`, `RCONSOLE_ADMIN_PASSWORD`, `RCONSOLE_UPDATE_TOKEN`, `RCONSOLE_BACKUP_TOKEN`,
-`RCONSOLE_BACKUP_PASSPHRASE`.
+`RCONSOLE_BACKUP_PASSPHRASE`, `RCONSOLE_CLUSTER_KEY`.
 
 Other secrets are different: values you save with `sudo env` or `service add --env` are stored in the data directory
-(`0600`, plain JSON), and are encrypted only inside backups. See the [security model](Security-Model).
+(`0600`, plain JSON), and are encrypted only inside backups. See the [security model](security).
 
 ## Reference
 
@@ -106,7 +106,7 @@ Other secrets are different: values you save with `sudo env` or `service add --e
 
 | Variable | Default | What it does |
 |---|---|---|
-| `RCONSOLE_MAX_UPLOAD_MB` | `64` | Largest single file the file browser accepts. |
+| `RCONSOLE_MAX_UPLOAD_MB` | `1024` | Largest single file the file browser accepts (big files are sent in parts, so this is not limited by a proxy's request size). |
 | `RCONSOLE_MAX_EXTRACT_MB` | `2048` | Most an archive may expand to when extracted in the file browser (zip-bomb guard; minimum 16). |
 
 ### Staying awake
@@ -116,6 +116,21 @@ Other secrets are different: values you save with `sudo env` or `service add --e
 | `RCONSOLE_KEEPALIVE` | on on Render, off elsewhere | Ping our own public URL so a free instance is not suspended for inactivity. It cannot prevent provider restarts, quota limits or maintenance. |
 | `RCONSOLE_KEEPALIVE_INTERVAL` | `600` | Seconds between pings (minimum 60). |
 | `RCONSOLE_KEEPALIVE_EXTRA` | - | Comma-separated extra URLs to ping as well. |
+
+### Cluster (several instances as one)
+
+| Variable | Default | What it does |
+|---|---|---|
+| `RCONSOLE_CLUSTER_KEY` | - | The shared cluster key. Setting it (or running `cluster init` / `cluster join`) turns clustering on. Whoever holds it controls every node: treat it like a root password. At least 24 characters. |
+| `RCONSOLE_CLUSTER_JOIN` | - | Comma-separated addresses of nodes to join at start (any node; the head answers). Put it on every node, including the first, so a node that lost its disk recovers from the others. |
+| `RCONSOLE_CLUSTER_NAME` | service/host name | This node's name in the cluster (a-z, 0-9, `-`, up to 24). Keep it stable across redeploys. |
+| `RCONSOLE_CLUSTER_ROLE` | `auto` | `auto` (no JOIN: found a cluster, JOIN set: join one), `head` or `member`. |
+| `RCONSOLE_CLUSTER_URL` | the public URL | The address other nodes use to reach this one (Render sets it for you; a VPS needs it). |
+| `RCONSOLE_CLUSTER_TAGS` | detected | Capability tags services can ask for with `--need`. Detected (`render, ephemeral, sleeps` or `vps, persistent, always-on`); add `name` or remove `-name`. |
+| `RCONSOLE_CLUSTER_PRIORITY` | `100` always-on, else `50` | Who becomes head when the head dies: the highest priority wins. |
+| `RCONSOLE_CLUSTER_FAILOVER` | `auto` | `auto`: with three or more nodes a majority promotes a new head when the head is gone; `manual`: only `cluster promote`. |
+| `RCONSOLE_CLUSTER_FILES` | `1` | Keep files in step between nodes. |
+| `RCONSOLE_CLUSTER_FILES_MAX_MB` | `128` | Files above this size are not copied to other nodes. |
 
 ### Backups and restore
 
@@ -132,6 +147,18 @@ Other secrets are different: values you save with `sudo env` or `service add --e
 | `RCONSOLE_BACKUP_MAX_MB` | `40` | Largest snapshot accepted. Files over 20 MB are always left out. |
 | `RCONSOLE_RESTORE_SETUP` | `1` | Re-run each VM's `vm setup` profiles after a restore. |
 | `RCONSOLE_RESTORE_DEPS` | `1` | Reinstall each VM's recorded packages, virtualenvs and Node projects after a restore. |
+
+### Files in your GitHub repo
+
+| Variable | Default | What it does |
+|---|---|---|
+| `RCONSOLE_STORAGE` | auto | `host` keeps files on this disk; `github` keeps your files (workspace and each system's `/home`, `/srv`, `/data`) in the backup repo and uses the disk only as a cache. Left unset it is `github` as soon as the repo, token and passphrase are configured, otherwise `host`; it also falls back to `host` when the repo is not usable. Also switchable in the dashboard. |
+| `RCONSOLE_STORAGE_ENCRYPT` | `1` | Encrypt file names and contents in the repo (AES-256-GCM, key from `RCONSOLE_BACKUP_PASSPHRASE`). `0` stores them as plain text. |
+| `RCONSOLE_STORAGE_BRANCH` | `rconsole-storage` | Branch of the backup repo that holds the files (must differ from the backup branch). |
+| `RCONSOLE_STORAGE_CHUNK_MB` | `48` | Files are split into pieces of this size before upload (1 to 95; GitHub rejects files over 100 MB). |
+| `RCONSOLE_STORAGE_CACHE_MB` | `1024` | How much of the stored files may sit on the disk; above it, the least recently used big files become placeholders again. |
+| `RCONSOLE_STORAGE_STUB_MB` | `4` | Only files at least this big can become placeholders; smaller files always stay on the disk. |
+| `RCONSOLE_STORAGE_INTERVAL` | `20` | Seconds between looking for changed files to upload (minimum 5). |
 
 ### Updating
 

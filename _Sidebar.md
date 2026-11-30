@@ -13,6 +13,7 @@
 * [Deploy anywhere](Deploy-Anywhere)
 * [Backups](Backups)
 * [Repo storage](Repo-Storage)
+* [Cluster](Cluster)
 * [Upgrading](Upgrading)
 * [Compatibility](Compatibility)
 

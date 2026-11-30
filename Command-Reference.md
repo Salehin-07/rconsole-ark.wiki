@@ -86,6 +86,7 @@ Legend: 🔒 = needs `sudo` (admin). `<x>` = required, `[x]` = optional.
 | [`kprocess`](#kprocess) | kill a process by PID | 🔒 |
 | [`service`](#service) | supervised bots/workers: autostart, restart on crash | |
 | [`keepalive`](#keepalive) | stay awake on free hosting (self-ping) | |
+| [`storage`](#storage) | keep your files in the GitHub repo instead of on the host's disk | admins for `sync`/`mode`/`encrypt` |
 | [`backup`](#backup) | encrypted backups, auto-restore on a fresh instance | 🔒 |
 | [`reboot`](#reboot) | restart rconsole without redeploying | 🔒 |
 | [`rconsole`](#rconsole) | version info and `rconsole update`: check for a new release and install it safely | admins to update |
@@ -123,7 +124,7 @@ history
 Prints your username.
 
 ### `version`
-Prints the rconsole version, e.g. `rconsole 1.4.3` (also in the first line of `help` and at `/healthz`).
+Prints the rconsole version, e.g. `rconsole 1.6.0` (also in the first line of `help` and at `/healthz`).
 `rconsole version` prints more (where it is installed, the last update).
 
 ### `cd`
@@ -309,7 +310,7 @@ shell          # an interactive host shell, admins only
 
 ## Your Linux systems (`vm`)
 
-You can have **several** systems at once — Alpine, Debian, Ubuntu, Kali, Arch — each with its **own root filesystem and
+You can have **several** systems at once — Alpine, Debian, Ubuntu, Kali — each with its **own root filesystem and
 its own `/root`**. Inside one you are `root` and can install anything. Debian is the default.
 `vm` works for everyone and only ever touches **your** systems.
 
@@ -318,7 +319,7 @@ its own `/root`**. Inside one you are `root` and can install anything. Debian is
 |---|---|
 | `vm` / `vm status [name]` | your systems, which is active, disk used |
 | `vm list` | every system you can install (and which you have) |
-| `vm install [name…]` | install one or more: `debian ubuntu:24.04 kali arch alpine`, or `all`. No name = Debian |
+| `vm install [name…]` | install one or more: `debian ubuntu:24.04 kali alpine`, or `all`. No name = Debian |
 | `vm shell [name]` | interactive root shell in a VM (asks which, if several) |
 | `vm run [--vm name] <cmd>` | run one command in a VM and print the output (90 s limit) |
 | `vm use <name>` | make a VM the default for plain commands |
@@ -326,7 +327,7 @@ its own `/root`**. Inside one you are `root` and can install anything. Debian is
 | `vm reset [name] --yes` | recreate a VM's system files, **keep** its `/root` |
 | `vm remove <name\|all> --yes` | delete a VM **and** its `/root` |
 | `vm setup <profile> [name]` | install Python / build tools / Node … (below) |
-| `vm update [name] [--yes] [--stay] [--log]` | update a VM to the latest version, **safely** (Alpine: walks to the newest release one release at a time; Arch: a full `pacman -Syu`; Debian/Ubuntu/Kali: all newer packages of their release; `--stay` = packages only): locks it, snapshots, upgrades, verifies, and restores the snapshot on any problem. Name optional with one VM. Admins: from the host shell. `--yes` confirms stopping running terminals/jobs; `--log` shows the last run |
+| `vm update [name] [--yes] [--stay] [--log]` | update a VM to the latest version, **safely** (Alpine: walks to the newest release one release at a time; Debian/Ubuntu/Kali: all newer packages of their release; `--stay` = packages only): locks it, snapshots, upgrades, verifies, and restores the snapshot on any problem. Name optional with one VM. Admins: from the host shell. `--yes` confirms stopping running terminals/jobs; `--log` shows the last run |
 | `vm ps [name]` | processes running in a VM (each VM has its own PID space; plumbing hidden) |
 | `vm kill <pid> [name] [--9]` | stop one process of a VM by the PID `vm ps` shows (never its init) |
 | `vm deps [name]` | what a restore will reinstall; `vm deps capture` records now, `vm deps restore` reinstalls now |
@@ -420,7 +421,6 @@ it through the variables the profile sets in `~/.profile`. For **Remotion** run
 `npx remotion render src/index.ts MyComp out.mp4 --browser-executable=/usr/local/bin/chromium --concurrency=1`.
 A free host has about 512 MB RAM, so keep renders short and small; a render that ends with `Killed` ran out of memory.
 Extra browser flags: `CHROMIUM_EXTRA_FLAGS="--window-size=1280,720" chromium ...`.
-
 
 ### `neofetch` / `fetch` / `rfetch`
 System summary that **fits your screen** (logo beside, above, or hidden on phones).
@@ -532,9 +532,30 @@ service logs tgbot 100
 ## Staying alive: keep-alive, backups, reboot
 
 Made for free hosting tiers that sleep when idle and wipe their disk on every deploy — see
-[FREE_HOSTING.md](Free-Hosting-on-Render).
+[FREE_HOSTING.md](FREE-HOSTING).
 
-### `keepalive`
+### `cluster`
+
+Several Rconsole instances acting as one ([docs/cluster.md](cluster)).
+
+```
+cluster                          status, combined memory/CPU, warnings
+cluster nodes                    one line per node (state, latency, memory, services)
+cluster init                     found a cluster on this node (admin)
+cluster join <url> <key>         join the cluster at <url> (admin)
+cluster key                      show the cluster key (admin; it controls every node)
+cluster leave                    leave; this node keeps its data as a standalone copy (admin)
+cluster promote                  make this node the head (admin)
+cluster kick <node>              remove a node (admin, head only)
+cluster run <node> <command…>    run one command on another node, as you
+cluster shell <node> [host|vm|vm:<id>]   a terminal on another node (host: admins)
+cluster sync                     reconcile with every node now
+```
+
+In a cluster, `service add` also takes `--node <name|auto>`, `--need <tag,tag>` and `--failover` / `--no-failover`;
+`service list` shows where each runs (`name@node`).
+
+## `keepalive`
 Pings the site's own **public URL** (`/healthz`) every 10 minutes so a free instance never goes to sleep.
 ```text
 keepalive           # status: URL, interval, last result
@@ -544,6 +565,28 @@ keepalive off       # (admins) pause until the next restart;  keepalive on  resu
 On by default on Render (the URL is detected). Elsewhere set `RCONSOLE_PUBLIC_URL` and `RCONSOLE_KEEPALIVE=1`;
 `RCONSOLE_KEEPALIVE_EXTRA=url1,url2` also pings your other free sites; `RCONSOLE_KEEPALIVE_INTERVAL` changes the
 period (seconds, minimum 60).
+
+### `storage`
+Keeps your **files** in the private GitHub repo (the one used for backups) and uses the host's disk only as a
+cache, so a small or disposable disk is never the limit. Files over the piece size (default 50 MB; GitHub refuses
+over 100 MB) are cut into pieces and joined again when you open them. Switch it on in the dashboard
+(**Repo storage**), or with `RCONSOLE_STORAGE=github`.
+```text
+storage                    # where your files live, how full the cache is, last sync / errors
+storage get <path>...      # bring placeholder files (or whole folders) back to this disk now
+storage pin <path>...      # keep files on this disk for good;  storage unpin <path>  undoes it
+sudo storage sync          # upload changes right now
+sudo storage gc            # remove pieces no file uses (left by stopped uploads); --now skips the 6 h wait
+sudo storage mode github   # or: host  (files back on this disk)
+sudo storage encrypt on    # or: off  [--rewrite converts the files already stored]
+```
+Stored: the workspace (the host shell's home) and each system's `/home`, `/srv` and `/data`. `/root`, `/etc`, `/proc`,
+`/app` and the other system folders always stay on the host. A big file that is not on the disk shows as a small
+placeholder; the file manager (open, edit, download, preview, compress) and any command that names the file fetch
+it back by themselves. A program that opens a file you did not name on the command line sees the placeholder
+text: run `storage get` first, or `storage pin` the file. If the repo is not set up, nothing changes: files stay on
+the host. A file is published only once all its pieces are in the repo and verified, so an upload that stops
+halfway never replaces the previous file.
 
 ### `backup`
 🔒 Encrypted snapshots of everything that matters, pushed to a **private git repo** (or a folder), restored
@@ -673,8 +716,8 @@ Admin commands need `sudo` (🔒). Passwords must be at least 8 characters (`RCO
 
 ### `cpass`
 🔒 Changes a password. It asks **which user** (Enter = yourself), then the new password twice. If you still use the
-factory password (`ark`/`ark`), this is the command you must run first — until you do, only `cpass`, `logout`,
-`help`, `clear`, `history` and `rwhoami` work.
+factory password (`ark`/`ark`) you should change it first (nothing is blocked, but the dashboard warns). Any user can also
+change their own password under **Dashboard → Account**.
 
 ### `cuser`
 🔒 Renames **you**. It asks for the new username. Your tabs, aliases, VMs and exposures move with the name.
@@ -714,8 +757,10 @@ sudo agent help
 ```
 Inside a chat (page or `--cli`): `/help` `/new` `/sessions` `/model [id]` `/provider [id]` `/mode [plan|ask|edit|auto]` `/plan`
 `/compact [focus]` `/context` `/undo` `/cwd <path>` `/rename <title>` `/fork` `/init` `/todos` `/export` `/memory` `/cost`
-`/clear`, plus custom commands from `.rconsole/commands/*.md`. On the host, obviously destructive shell commands are
-refused; inside a VM they are allowed. See the README for modes, tools and safety.
+`/skills [add <owner/repo> [names] | new <name> | remove <name>]` `/clear`, plus every installed skill as `/<name>` and custom
+commands from `.rconsole/commands/*.md`. On the host, obviously destructive shell commands are refused; inside a VM they
+are allowed. The agent knows it runs inside Rconsole and where (host or VM, working directory); see
+[docs/ai-agent.md](ai-agent) for modes, tools, skills and safety.
 
 ### `opencode`
 🔒 Launches the **OpenCode** terminal AI. If it isn't installed it starts `npm install opencode-ai` as a job and tells
@@ -800,7 +845,3 @@ Any other word is run by a real shell in your current target, so every program y
 * `vm run`, `@vm cmd` and plain commands in VM mode all go through the same environment: `PATH` includes your
   user tool directories, `DEBIAN_FRONTEND=noninteractive`, `PIP_BREAK_SYSTEM_PACKAGES=1`, and any variables you set
   with `sudo env`.
-
-## storage
-`storage` shows where your files live. `storage get|pin|unpin <path>` fetches or keeps files on this disk. Admins: `sudo storage gc            # remove pieces no file uses (--now skips the 6 h wait)
-sudo storage sync`, `sudo storage mode host|github`, `sudo storage encrypt on|off [--rewrite]`. Details: [Repo storage](Repo-Storage).
