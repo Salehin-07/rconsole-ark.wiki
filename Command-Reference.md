@@ -541,14 +541,15 @@ Several Rconsole instances acting as one ([docs/cluster.md](cluster)).
 ```
 cluster                          status, combined memory/CPU, warnings
 cluster nodes                    one line per node (state, latency, memory, services)
-cluster init                     found a cluster on this node (admin)
+cluster init [--unified]         found a cluster on this node (admin); --unified: the head is the only front door
+cluster mode [replicated|unified]  show or change how the cluster works (admin, head only)
 cluster join <url> <key>         join the cluster at <url> (admin)
 cluster key                      show the cluster key (admin; it controls every node)
 cluster leave                    leave; this node keeps its data as a standalone copy (admin)
 cluster promote                  make this node the head (admin)
 cluster kick <node>              remove a node (admin, head only)
-cluster run <node> <command…>    run one command on another node, as you
-cluster shell <node> [host|vm|vm:<id>]   a terminal on another node (host: admins)
+cluster run <node|auto> <command…>    run one command on another node, as you (auto: the node with the most room)
+cluster shell <node|auto> [host|vm|vm:<id>]   a terminal on another node (host: admins)
 cluster sync                     reconcile with every node now
 ```
 
