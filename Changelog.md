@@ -3,6 +3,44 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.7.0 — 2026-12-10
+
+### Added
+- **MCP server** (`/mcp`, Streamable HTTP) so Claude Code, Codex, OpenCode and any MCP client can work inside Rconsole:
+  run commands, read / write / edit / search files and, optionally, use Rconsole's own commands (`service`, `expose`,
+  `vm`, ...). Off by default (`RCONSOLE_MCP`); guide in `docs/mcp.md`.
+- **Tokens** (`rcm_<id>.<secret>`): header only, hashed at rest, shown once, expiry, IP allow-list, rate limit,
+  on/off and revoke; presets `read` / `edit` / `full`; bound to one account (a normal account stays in its own VM);
+  optionally pinned to the host or one VM.
+- **Approvals**: commands that change anything (and with `all`, file writes) wait for **Approve** in the dashboard or
+  `sudo mcp approve`; an approval is for that exact call, once. Commands that look like they read the server's own
+  secrets always ask.
+- **Dashboard → AI agents (MCP)**: switch, token list with risk labels, new-token dialog with copy-paste setup for
+  Claude Code / OpenCode / Codex, waiting approvals, latest calls. Calls also appear in Activity.
+- `sudo mcp` command (`on|off|new|list|revoke|pending|approve|deny`); settings `RCONSOLE_MCP` and
+  `RCONSOLE_MCP_APPROVAL_WAIT` (also editable in Dashboard → Settings).
+
+### Changed
+- `data/mcp.json` is protected like the other secret files (file tools refuse it) and included in backups; deleting an
+  account deletes its tokens.
+
+## 1.6.2 — 2026-12-03
+
+### Added
+- A regression test for continuously written files in repo storage (`tests/test_storage.py`).
+
+### Fixed
+- **Latency / CPU:** repo storage re-armed its own wake-up whenever any file had been written in the last 2 s, so a
+  service that writes continuously (a log, a SQLite file) kept the whole-tree scan running back to back and starved
+  the console. Scans are now spaced by at least 3 s (and 10x the cost of the last scan), and every command's "kick"
+  is coalesced the same way. A file that never stops changing is stored after 60 s instead of never.
+- **Cluster file sync:** the workspace scan no longer runs right after every command on a big tree; its pause between
+  scans grows with its cost (40x instead of 20x) and kicked scans respect a cost-based gap.
+
+### Removed
+- Dead code and unused declarations (`agent_store.clear_all`, `agent_knowledge.command_names`, unused parameters of
+  `cluster.promote` / `clusterunified.sign`, unused `global`/`nonlocal` lines in `gitstore`).
+
 ## 1.6.1 — 2026-12-01
 
 ### Added
@@ -17,8 +55,30 @@ All notable changes. The format follows [Keep a Changelog](https://keepachangelo
   - **Compute adds up.** Host services without `--node` are placed (`auto`, with failover) on the node with the most
     free capacity (RAM x CPUs, minus busy CPU; the head keeps a 128 MB reserve); `cluster run auto` and
     `cluster shell auto` do the same for one-off work. The mode is chosen on the head and adopted by members.
-  - Tests: `tests/test_cluster_unified.py` (signed header, placement, mode) and `tests/test_cluster_unified_live.py`
-    (three real processes: forwarding, one login across nodes, placement, head failover).
+  - Tests: `tests/test_cluster_unified.py` (signed header, placement, mode), `tests/test_cluster_unified_live.py`
+    (three real processes: forwarding, one login across nodes, placement, head failover) and
+    `tests/test_cluster_recovery_live.py` (blank-disk head, typed key vs environment key, backup restore).
+
+### Fixed
+- **`cluster join` answered 401 with the right key.** A key typed into `cluster join` / `cluster init` lost to an older
+  `RCONSOLE_CLUSTER_KEY` in the environment. It is now pinned for as long as the environment still holds the value it
+  held then (change the environment and the environment wins again). A refused key now says so, shows both key
+  fingerprints (`cluster` shows this node's), and tells you what to check; a node with no cluster says it was probably
+  redeployed without its key.
+- **A member could not reconnect after the head was redeployed.** The head came back on a blank disk, founded a new
+  cluster and answered 403, and the member never rejoined. A member now re-seeds a head that forgot the cluster
+  (roster, epoch, mode, accounts, settings, services), or asks to be added again if the head has an older roster.
+- **The cluster was not restored from the backup repository.** On a blank disk the restore looked at the plain branch
+  while a clustered node writes `<branch>-<node>`, and it kept a placeholder `cluster.json` instead of restoring the
+  real one. Restore now tries every branch the node may have used and replaces a placeholder, so the node remembers
+  its cluster (key, roster, mode) after a redeploy.
+
+### Added
+- **One backup repository for the whole cluster.** A member without backup settings of its own uses the head's
+  repository automatically (sealed by the cluster key, encrypted repos only, each node writes its own branch). This
+  holds in both modes, follows a changed token or passphrase, and `cluster` shows where each node backs up.
+- A backup is pushed shortly after the cluster's own state changes (init, join, promote, mode), so a redeploy right
+  after cannot lose it.
 
 ### Changed
 - The replicated mode (v1.6.0 behaviour) is untouched and remains the default; `cluster` and `cluster init` now show

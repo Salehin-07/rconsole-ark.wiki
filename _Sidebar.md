@@ -14,6 +14,7 @@
 * [Backups](Backups)
 * [Repo storage](Repo-Storage)
 * [Cluster](Cluster)
+* [AI agents (MCP)](MCP)
 * [Upgrading](Upgrading)
 * [Compatibility](Compatibility)
 

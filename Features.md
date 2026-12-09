@@ -1,8 +1,8 @@
 # Rconsole features
 
-Every feature of Rconsole 1.6.0, by area. This is the **map**; the details live in
-[COMMANDS.md](COMMANDS) (each command, option and example), [README.md](README) (setup, configuration,
-security model), [DEPLOY.md](DEPLOY) and [FREE_HOSTING.md](FREE-HOSTING). A test fails when a command exists
+Every feature of Rconsole 1.7.0, by area. This is the **map**; the details live in
+[COMMANDS.md](Command-Reference) (each command, option and example), [README.md](README.md) (setup, configuration,
+security model), [DEPLOY.md](DEPLOY.md) and [FREE_HOSTING.md](Free-Hosting-on-Render). A test fails when a command exists
 that is not mentioned here or in COMMANDS.md.
 
 **Contents** ·
@@ -44,7 +44,7 @@ root; everyone). One worker process with threads; all state in one data director
 | **Line mode** | Type a command, get its output. `cd` is stateful per tab; pipes, redirects, `&&`, `;` work (a real shell runs anything that is not a built-in). |
 | **Tabs** | Each Rconsole tab has its own directory, history and terminal. A terminal keeps running while you switch tabs, refresh the browser or close the browser tab, and re-attaches when you return; closing the *Rconsole* tab (✕) kills its terminal. |
 | **Real terminal** | Interactive programs open in an xterm.js window with a real PTY (ConPTY on Windows): job control, Ctrl+C, resize, colours, a ✕ button (or Esc) to close; the console carries on in the directory you were in. See [section 12](#12-running-real-programs). |
-| **What survives what** | Browser reload or logout: tabs, history, aliases **and** the running terminal programs. Server restart, `sudo reboot`, `rconsole update` or a redeploy: tabs, history, aliases and each tab's folder come back, but the programs that ran in terminals, jobs and hand-started apps are **stopped** (a reopened tab gets a fresh terminal). See [Updating](upgrading). |
+| **What survives what** | Browser reload or logout: tabs, history, aliases **and** the running terminal programs. Server restart, `sudo reboot`, `rconsole update` or a redeploy: tabs, history, aliases and each tab's folder come back, but the programs that ran in terminals, jobs and hand-started apps are **stopped** (a reopened tab gets a fresh terminal). See [Updating](docs/upgrading.md). |
 | **`help`** | Lists the commands; `help` also prints the version. |
 | **`clear` / `cls`** | Clears the screen. |
 | **`history`** | Command history of the current tab. |
@@ -138,12 +138,12 @@ persistent `/root`. You are `root` inside and can install anything; no host priv
 
 ## 6. Free-tier survival
 
-Made for hosts that **sleep when idle and wipe the disk on every deploy** — see [FREE_HOSTING.md](FREE-HOSTING).
+Made for hosts that **sleep when idle and wipe the disk on every deploy** — see [FREE_HOSTING.md](Free-Hosting-on-Render).
 
 | Feature | What you get |
 |---|---|
 | **`keepalive`** | Pings the site's own public URL (`/healthz`) every 10 minutes so a free instance is not suspended for inactivity (it cannot prevent provider restarts or quota limits). On by default on Render; `keepalive now`, `sudo keepalive off\|on`; also pings extra URLs (`RCONSOLE_KEEPALIVE_EXTRA`). |
-| **`cluster`** | 🔒 Several instances as one: shared accounts, settings, services, apps and files; combined memory and CPU; a node that loses its disk recovers from the others; head election and service failover; `cluster run` / `cluster shell` reach another node; mix Render and a VPS with tags (`--need always-on`). Every request is served locally (no added latency); traffic between nodes is AES-GCM sealed. See [docs/cluster.md](cluster). |
+| **`cluster`** | 🔒 Several instances as one: shared accounts, settings, services, apps and files; combined memory and CPU; a node that loses its disk recovers from the others; head election and service failover; `cluster run` / `cluster shell` reach another node; mix Render and a VPS with tags (`--need always-on`). Every request is served locally (no added latency); traffic between nodes is AES-GCM sealed. **Two modes:** `replicated` (default) and `unified` (`cluster init --unified`, `cluster mode`): one front door, members forward to the head, config flows head → members only, the head places work on the node with the most room. See [docs/cluster.md](docs/cluster.md). |
 | **`storage`** | Files kept in the GitHub repo instead of on the disk: split into pieces under GitHub's 100 MB limit, joined when opened, encrypted or plain (your choice), host disk used only as a cache. Workspace and each system's `/home`, `/srv`, `/data` are stored; `/root`, `/etc`, `/proc`, `/app` stay on the host. Every option, the repo setup and the encryption switch are in the dashboard (**Repo storage**); `storage get\|pin\|unpin`, `sudo storage sync\|gc\|mode\|encrypt`. A file is published only when all its pieces are in the repo and verified, so a stopped upload leaves the previous file; a cleanup job removes unused pieces. Falls back to host storage automatically when the repo is not set up. |
 | **Dashboard settings** | 🔒 Every environment option can be changed from the dashboard (**Settings**): saved in the data folder, wins over the environment variable, applied live where possible and flagged *restart* otherwise. Secrets are write-only. |
 | **`backup`** | 🔒 Encrypted snapshots to a **private git repo** (history never accumulates: each push replaces the branch) or a folder. Saves users and secrets, per-user state, the workspace, exposures, services, each VM's `/root`, the VM list and `vm setup` profiles, and the installed release of `rconsole update`. `sudo backup`, `now`, `restore --yes`, `help`. Runs every 15 minutes if something changed and once at shutdown. |
@@ -218,6 +218,7 @@ Output is a rolling buffer; kills take the whole process tree.
 |---|---|
 | **`env`** | 🔒 Per-user environment variables exported into every command and VM (values masked when listed): `sudo env`, `set K=V`, `unset K`, `import` (copy known provider keys from the server). |
 | **`agent`** | 🔒 AI coding and operations agent with its own page: streaming chat, tool cards, colour diffs, approval modes (plan / ask / edit / auto), `@file` mentions, `AGENTS.md`, slash commands, `/undo`, saved sessions (continue, branch, export), reconnects after a dropped connection. Providers set up in **Dashboard → AI agent**: OpenRouter, Hugging Face, OpenAI, Anthropic, Groq, Gemini, DeepSeek, Mistral, xAI, Together, Cerebras, Fireworks, NVIDIA, Ollama, LM Studio or any OpenAI-compatible server. Knows it runs inside Rconsole (its commands, host or VM, working directory) and keeps new projects in their own folder. **Skills** (`SKILL.md` folders like OpenCode and Claude Code; `/skills add owner/repo`). Searchable model browser. `sudo agent -p "task"` for one-shot, `--cli` for a plain console session. |
+| **`mcp`** | 🔒 **MCP server** at `/mcp` (Streamable HTTP): Claude Code, Codex, OpenCode and other MCP clients run commands, read/write/edit/search files and (optionally) Rconsole commands (`service`, `expose`, `vm`). Off by default; bearer tokens only (hashed, shown once, expiry, IP allow-list, rate limit); presets read/edit/full; bound to one account (a normal account stays inside its VM); approvals from the dashboard for anything that changes things; destructive and secret-reading commands blocked; every call audited. Dashboard → AI agents (MCP). |
 | **`opencode`** | 🔒 Launches the OpenCode terminal AI; installs it as a background job on first use; `sudo opencode run "prompt"` for one prompt. |
 
 ---
@@ -249,7 +250,7 @@ Any word that is not a built-in is run by a real shell in your current target (6
 |---|---|
 | **Docker image** | Runs as an unprivileged user by default (`RCONSOLE_RUN_AS_ROOT=1` for single-owner setups), data in `/data`, gunicorn with one worker and `RCONSOLE_THREADS` threads, health check on `/healthz`; the entrypoint also re-applies a saved update (`updater.py sync`). |
 | **Render** | `render.yaml` (free plan, keep-alive + backups) and `render.paid.yaml` (persistent disk); detection of the public URL and trusted proxy. |
-| **VPS** | `docker compose` with Caddy (automatic HTTPS) or nginx (`deploy/nginx.conf`), systemd notes — see [DEPLOY.md](DEPLOY). |
+| **VPS** | `docker compose` with Caddy (automatic HTTPS) or nginx (`deploy/nginx.conf`), systemd notes — see [DEPLOY.md](DEPLOY.md). |
 | **Local** | `uv run python serve.py` (Python ≥ 3.14, older versions are not supported); Windows supported (ConPTY, no VM). |
 | **`serve.py` launcher** | `uv run python serve.py` runs gunicorn where it works (Linux, macOS, containers) and **falls back to a built-in threaded server where it does not (Windows)**, with the same shutdown work. `RCONSOLE_SERVER=gunicorn\|builtin` forces one; `RCONSOLE_HOST` sets the built-in server's bind address. gunicorn is not installed on Windows. |
 | **CI and releases** | GitHub Actions runs lint and the test-suite; pushing a `vX.Y.Z` tag publishes a release with `rconsole-X.Y.Z.tar.gz`, a `.zip` and `SHA256SUMS` from the changelog — the archive `rconsole update` installs. Dependabot keeps dependencies current. |
@@ -260,7 +261,7 @@ Any word that is not a built-in is run by a real shell in your current target (6
 ## 14. Settings
 
 All through environment variables (`config.py`); the full table with defaults is in
-[docs/configuration.md](configuration) (generated from the same list as this table).
+[docs/configuration.md](docs/configuration.md) (generated from the same list as this table).
 
 <!-- BEGIN GENERATED: env-names -->
 
@@ -274,6 +275,7 @@ All through environment variables (`config.py`); the full table with defaults is
 | Staying awake | `RCONSOLE_KEEPALIVE`, `RCONSOLE_KEEPALIVE_INTERVAL`, `RCONSOLE_KEEPALIVE_EXTRA` |
 | Cluster (several instances as one) | `RCONSOLE_CLUSTER_KEY`, `RCONSOLE_CLUSTER_JOIN`, `RCONSOLE_CLUSTER_NAME`, `RCONSOLE_CLUSTER_ROLE`, `RCONSOLE_CLUSTER_MODE`, `RCONSOLE_CLUSTER_URL`, `RCONSOLE_CLUSTER_TAGS`, `RCONSOLE_CLUSTER_PRIORITY`, `RCONSOLE_CLUSTER_FAILOVER`, `RCONSOLE_CLUSTER_FILES`, `RCONSOLE_CLUSTER_FILES_MAX_MB` |
 | Backups and restore | `RCONSOLE_BACKUP_URL`, `RCONSOLE_BACKUP_TOKEN`, `RCONSOLE_BACKUP_USER`, `RCONSOLE_BACKUP_BRANCH`, `RCONSOLE_BACKUP_DIR`, `RCONSOLE_BACKUP_PASSPHRASE`, `RCONSOLE_BACKUP_ENCRYPT`, `RCONSOLE_BACKUP_INTERVAL`, `RCONSOLE_BACKUP_MAX_MB`, `RCONSOLE_RESTORE_SETUP`, `RCONSOLE_RESTORE_DEPS` |
+| MCP server (AI agents) | `RCONSOLE_MCP`, `RCONSOLE_MCP_APPROVAL_WAIT` |
 | Files in your GitHub repo | `RCONSOLE_STORAGE`, `RCONSOLE_STORAGE_ENCRYPT`, `RCONSOLE_STORAGE_BRANCH`, `RCONSOLE_STORAGE_CHUNK_MB`, `RCONSOLE_STORAGE_CACHE_MB`, `RCONSOLE_STORAGE_STUB_MB`, `RCONSOLE_STORAGE_INTERVAL` |
 | Updating | `RCONSOLE_UPDATE_REPO`, `RCONSOLE_UPDATE_TOKEN`, `RCONSOLE_UPDATE_API` |
 | Docker Compose files | `RCONSOLE_DOMAIN`, `RCONSOLE_VERSION` |

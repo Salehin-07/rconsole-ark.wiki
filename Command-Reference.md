@@ -97,6 +97,7 @@ Legend: 🔒 = needs `sudo` (admin). `<x>` = required, `[x]` = optional.
 | [`rboot`](#rboot) | factory reset | 🔒 |
 | [`env`](#env) | per-user environment variables | 🔒 |
 | [`agent`](#agent) | AI coding agent | 🔒 |
+| [`mcp`](#mcp) | let outside AI agents (Claude Code, Codex, OpenCode) work here | 🔒 |
 | [`opencode`](#opencode) | OpenCode terminal AI | 🔒 |
 | [`hello`](#hello--hi) / `hi` · [`cowsay`](#cowsay) · [`fortune`](#fortune) · [`lolcat`](#lolcat) · [`figlet`](#figlet--banner) / `banner` · [`sl`](#sl) · [`matrix`](#matrix) · [`colors`](#colors) | eggshells | |
 | [`date`](#date) · [`uptime`](#uptime) · [`cal`](#cal) · [`echo`](#echo) · [`rev`](#rev) · [`wc`](#wc) | small utilities | |
@@ -124,7 +125,7 @@ history
 Prints your username.
 
 ### `version`
-Prints the rconsole version, e.g. `rconsole 1.6.0` (also in the first line of `help` and at `/healthz`).
+Prints the rconsole version, e.g. `rconsole 1.7.0` (also in the first line of `help` and at `/healthz`).
 `rconsole version` prints more (where it is installed, the last update).
 
 ### `cd`
@@ -532,11 +533,11 @@ service logs tgbot 100
 ## Staying alive: keep-alive, backups, reboot
 
 Made for free hosting tiers that sleep when idle and wipe their disk on every deploy — see
-[FREE_HOSTING.md](FREE-HOSTING).
+[FREE_HOSTING.md](Free-Hosting-on-Render).
 
 ### `cluster`
 
-Several Rconsole instances acting as one ([docs/cluster.md](cluster)).
+Several Rconsole instances acting as one ([docs/cluster.md](docs/cluster.md)).
 
 ```
 cluster                          status, combined memory/CPU, warnings
@@ -553,6 +554,7 @@ cluster shell <node|auto> [host|vm|vm:<id>]   a terminal on another node (host: 
 cluster sync                     reconcile with every node now
 ```
 
+In a **unified** cluster a host `service add` without `--node` is placed on the node with the most room (`--node auto --failover`).
 In a cluster, `service add` also takes `--node <name|auto>`, `--need <tag,tag>` and `--failover` / `--no-failover`;
 `service list` shows where each runs (`name@node`).
 
@@ -761,7 +763,20 @@ Inside a chat (page or `--cli`): `/help` `/new` `/sessions` `/model [id]` `/prov
 `/skills [add <owner/repo> [names] | new <name> | remove <name>]` `/clear`, plus every installed skill as `/<name>` and custom
 commands from `.rconsole/commands/*.md`. On the host, obviously destructive shell commands are refused; inside a VM they
 are allowed. The agent knows it runs inside Rconsole and where (host or VM, working directory); see
-[docs/ai-agent.md](ai-agent) for modes, tools, skills and safety.
+[docs/ai-agent.md](docs/ai-agent.md) for modes, tools, skills and safety.
+
+### `mcp`
+🔒 Lets outside AI agents (Claude Code, Claude Desktop through `mcp-remote`, OpenCode, Codex, any MCP client) run commands and edit files here through a **token you control**. Everything is also in **Dashboard → AI agents (MCP)**; guide: `docs/mcp.md`.
+```text
+sudo mcp on | off              # switch the MCP server on/off (off: /mcp answers 404)
+sudo mcp new <name> [--user U] [--preset read|edit|full] [--approval off|exec|all] [--days 1|7|30|90|365|0]
+                    [--target auto|host|vm:<n>] [--console] [--ip <range>] [--rate <n>]   # secret shown ONCE
+sudo mcp list                  # tokens (never secrets), risk, expiry, use
+sudo mcp revoke <id> | --all   # stops working at once
+sudo mcp pending               # calls waiting for your approval
+sudo mcp approve <id> | deny <id>
+```
+Bind a token to a **normal account** and it can only touch that account's own VM. Commands that change anything wait for your approval by default.
 
 ### `opencode`
 🔒 Launches the **OpenCode** terminal AI. If it isn't installed it starts `npm install opencode-ai` as a job and tells
