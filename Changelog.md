@@ -3,6 +3,79 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.7.3 — 2026-12-13
+
+### Added
+- A 20 MB output limit for foreground commands run by an AI agent.
+- A terminal that floods faster than the browser can read now skips old output and says so.
+
+### Fixed
+- **Freezes that only a redeploy cleared.** Terminal output was sent to the browser while holding the terminal's lock. A
+  browser that stopped reading (phone in the background, lost network) blocked it, and every reload then hung one more
+  server thread. Each browser now has its own sender and is dropped if one send is stuck for 30 s.
+- Websockets are pinged, so a browser that vanished no longer keeps its thread for ever.
+- A command from an AI agent that printed without end (`yes`, a noisy server) ignored its time limit and used CPU and
+  memory until the server stalled. It is now stopped after 20 MB of output or at its time limit.
+- A terminal's file descriptor could be closed twice, which can close an unrelated connection.
+- A background job printing a very long line or invalid UTF-8 no longer grows memory without limit or hangs.
+
+### Changed
+- Agent and MCP commands run at low CPU priority and are the first to be killed if memory runs out.
+- At most two MCP commands run at once; others wait up to 20 s.
+- Open terminals use much less idle CPU.
+
+## 1.7.2 — 2026-12-12
+
+### Fixed
+- **Gemini on the web can connect.** It showed "The Google redirect URL was rejected by the server" because it registers
+  six return addresses and Rconsole accepted at most five. The limit is now 20.
+- Clients that ask for a client secret at registration (`client_secret_post` or `client_secret_basic`) now get one, and
+  it is checked at the token step. Public clients such as Claude work as before.
+- A long `state` value is no longer cut to 500 characters, which would have broken the way back to the app. Longer
+  redirect addresses (up to 1000 characters) are accepted.
+- `/mcp` accepts protocol version `2025-11-25`, no longer refuses `initialize` over its version header, and logs why
+  it refuses a request (sign-in token refusals are logged too).
+
+### Added
+- The approval page names Gemini when the connection returns to Google, and still asks you to approve only a
+  connection you started yourself.
+
+## 1.7.1 — 2026-12-10
+
+### Fixed (after first real use)
+- **The Allow button did nothing.** The approval page's `form-action 'self'` policy also blocks the redirect back to the
+  app after the POST, so browsers cancelled it. The policy is gone.
+- Assistants that skip registration or send odd registration data (Gemini, others) are accepted: an unregistered
+  `client_id` with a valid return address gets the page, marked as unverified; unknown grant types and a client secret
+  (Basic auth or form) are ignored instead of rejected. The page may now be shown inside an embedded window.
+- Any account can approve a connection (it acts as that account; a normal account stays in its own VM; Rconsole
+  commands stay admin-only). Registration, sign-in and token steps are now logged (`mcpoauth` in the service log) to
+  make a failing client easy to spot.
+
+### Added
+- **The Claude app and claude.ai can now connect to the MCP server.** They cannot send a header token, so Rconsole
+  now speaks the MCP OAuth flow (OAuth 2.1 with PKCE, dynamic client registration, protected-resource and
+  authorization-server metadata, refresh tokens). In Claude: Settings → Connectors → Add custom connector → URL
+  `https://<your-rconsole>/mcp`; Claude opens a page here where an admin signs in (password again, even when already
+  signed in), picks the preset and approvals, and presses **Allow**. ChatGPT, Cursor and other clients with the same
+  flow work too. Guide: `docs/mcp.md`.
+- Each OAuth connection appears in Dashboard → AI agents (MCP) as a normal token (`Claude oauth`): same presets,
+  approvals, hard stops, rate limit and audit; **Turn off** / **Revoke** cut it off at once, refresh included.
+- Setting `RCONSOLE_MCP_OAUTH` (default on, also in Dashboard → Settings) turns the sign-in addresses off; header
+  tokens keep working either way.
+
+### Security
+- Only an admin can approve, and the approval page demands the password every time. It cannot be framed, shows where
+  the app will be sent back to and warns in red when that is not claude.ai / claude.com, and never redirects to an
+  unregistered address.
+- Authorization codes last 2 minutes and work once (a replayed code revokes what it issued). Access tokens last an
+  hour; refresh tokens last 30 days, rotate on every use, and a replaced one seen again revokes the connection.
+  Registration is rate limited and gives a client nothing without an admin's approval.
+
+### Changed
+- `/mcp` answers 401 with `WWW-Authenticate: Bearer ... resource_metadata=...` (when OAuth is on) so clients find the
+  sign-in; an access token that merely ran out is not counted as a failed guess.
+
 ## 1.7.0 — 2026-12-10
 
 ### Added

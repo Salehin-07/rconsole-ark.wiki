@@ -1,6 +1,6 @@
 # Rconsole features
 
-Every feature of Rconsole 1.7.0, by area. This is the **map**; the details live in
+Every feature of Rconsole 1.7.3, by area. This is the **map**; the details live in
 [COMMANDS.md](Command-Reference) (each command, option and example), [README.md](README.md) (setup, configuration,
 security model), [DEPLOY.md](DEPLOY.md) and [FREE_HOSTING.md](Free-Hosting-on-Render). A test fails when a command exists
 that is not mentioned here or in COMMANDS.md.
