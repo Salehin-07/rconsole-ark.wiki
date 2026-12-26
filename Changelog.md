@@ -3,15 +3,18 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 [Semantic Versioning](https://semver.org/).
 
-## 1.10.0-alpha
+## 1.10.0-alpha1 — 2026-12-26
 
-### Changed since the 1.10.0-alpha release (on `main`)
-- The app proxy streams uploads and downloads over 1 MB instead of holding them in memory, and waits 120 s (was 30 s).
+### Added
 - Apps get `RA_APP_WORKSPACE`, the folder the file manager shows.
 - An app can ask for a repo-storage placeholder to be fetched (`X-Rconsole-Hydrate` response header).
 
+### Changed
+- The app proxy streams uploads and downloads over 1 MB instead of holding them in memory, and waits 120 s (was 30 s).
+- `rconsole update` reads versions written like `1.10.0-alpha1`. From 1.10.0-alpha, redeploy once: its updater cannot see this name.
+- Vendored app library 1.0.0-alpha1.
 
-## 1.8.0 — 2026-12-22
+## 1.10.0-alpha — 2026-12-26
 
 ### Added
 - Files and backups can go to Google Drive, Dropbox, OneDrive, S3-compatible storage, WebDAV or a folder.
