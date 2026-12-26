@@ -861,3 +861,7 @@ Any other word is run by a real shell in your current target, so every program y
 * `vm run`, `@vm cmd` and plain commands in VM mode all go through the same environment: `PATH` includes your
   user tool directories, `DEBIAN_FRONTEND=noninteractive`, `PIP_BREAK_SYSTEM_PACKAGES=1`, and any variables you set
   with `sudo env`.
+
+## Uninstalling apps
+
+`app uninstall <name>` removes an app and deletes its data. `app uninstall <name> --keep-data` keeps the data for a later reinstall; running `app uninstall <name>` again deletes it. `app remove` is the same command. Admins only.

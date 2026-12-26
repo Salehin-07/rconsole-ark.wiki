@@ -313,3 +313,8 @@ All through environment variables (`config.py`); the full table with defaults is
 | Backup | 40 MB total, 20 MB per file (`RCONSOLE_BACKUP_MAX_MB`) |
 | Terminals | about one per thread (`RCONSOLE_THREADS`, 64) |
 | One worker | State lives in process memory: do not run several workers. |
+
+## Apps in 1.10.0
+
+- `app uninstall` (or Dashboard > Apps) removes an app; `--keep-data` keeps its data.
+- The app store uses the backup token when the backup repository is on GitHub, for a higher rate limit.
