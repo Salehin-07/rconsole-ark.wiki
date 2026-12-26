@@ -3,6 +3,14 @@
 All notable changes. The format follows [Keep a Changelog](https://keepachangelog.com/); versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 1.10.0-alpha
+
+### Changed since the 1.10.0-alpha release (on `main`)
+- The app proxy streams uploads and downloads over 1 MB instead of holding them in memory, and waits 120 s (was 30 s).
+- Apps get `RA_APP_WORKSPACE`, the folder the file manager shows.
+- An app can ask for a repo-storage placeholder to be fetched (`X-Rconsole-Hydrate` response header).
+
+
 ## 1.8.0 — 2026-12-22
 
 ### Added

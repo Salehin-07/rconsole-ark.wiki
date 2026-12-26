@@ -128,7 +128,7 @@ persistent `/root`. You are `root` inside and can install anything; no host priv
 |---|---|
 | **`expose <port> <name>`** | Publishes a server you started (host or any VM) at `https://<domain>/<name>/`. Private by default (rconsole login), `--public` for admins (webhooks, demos; also on `service add --expose … --public`); root-relative links in HTML/CSS are fixed automatically (`--no-rewrite` opts out). Up to 20 per user; names unique across users. |
 | **`expose list` / `expose rm` / `unexpose`** | List with `[up]`/`[down]`, remove one, several, or `all`. |
-| **Reverse proxy** | Pooled; sends `X-Forwarded-Prefix/Host/Proto`, rewrites redirects into the prefix, passes multiple `Set-Cookie` through, never forwards rconsole's own session cookie; requests are buffered with a 30 s timeout (no WebSockets through it). |
+| **Reverse proxy** | Pooled; sends `X-Forwarded-Prefix/Host/Proto`, rewrites redirects into the prefix, passes multiple `Set-Cookie` through, never forwards rconsole's own session cookie; bodies over 1 MB are streamed (1.10.0-alpha on `main`), 120 s idle timeout, no WebSockets |
 | **`service`** | Named commands rconsole **keeps running**: start at boot, restart on crash with 2 s → 60 s back-off (reset after a minute of stability), live in a VM or on the host, are restored after a redeploy (definitions are in the backups; processes are stopped and started again once the VM is rebuilt). "Boot" means Rconsole's own startup. `service add\|list\|start\|stop\|restart\|logs\|rm\|help`. |
 | **`service add` options** | `--vm`, `--host` (admins), `--cwd` (defaults to the directory you are in), `--env KEY=VALUE` (repeatable; good for bot tokens), `--expose PORT:NAME` (also publishes it), `--no-autostart`. Up to 10 per user. |
 | **`kprocess`** | 🔒 Kill a process by PID, or everything the session hosts. Refuses to kill rconsole itself. |
@@ -305,7 +305,7 @@ All through environment variables (`config.py`); the full table with defaults is
 | Services per user | 10 |
 | Exposures per user | 20 (ports 1024–65535) |
 | Captured command output | 60 s; `vm run` 90 s |
-| Proxy request | 30 s, buffered, no WebSockets |
+| Proxy request | streamed over 1 MB, 120 s idle timeout, no WebSockets |
 | Upload per file | 64 MB (`RCONSOLE_MAX_UPLOAD_MB`) |
 | Extracted size per archive | 2048 MB (`RCONSOLE_MAX_EXTRACT_MB`); 200,000 entries |
 | Items per compress | 500; one compress / extract job per user at a time |
